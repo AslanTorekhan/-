@@ -1,0 +1,18 @@
+{
+  "name": "Декабрьские тесты — Подготовка",
+  "short_name": "Тесты Дек",
+  "description": "Офлайн PWA-тренажёр для подготовки к декабрьским экзаменам",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F7F5",
+  "theme_color": "#E60023",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

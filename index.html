@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E60023">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Тесты Дек">
+  <title>Декабрьские тесты — PWA Тренажёр</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E60023'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #F6F6F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F1EE;
+      --border: #E6E6E1;
+      --text: #18181B;
+      --text-muted: #66666E;
+      --accent: #E60023;
+      --accent-hover: #C8001E;
+      --accent-soft: #FFF0F2;
+      --green: #15803D;
+      --green-bg: #ECFDF5;
+      --green-border: #86EFAC;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-border: #FCA5A5;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FCD34D;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --blue-border: #93C5FD;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.07);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.48;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 16px rgba(230, 0, 35, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Pill buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(230, 0, 35, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-dark {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #2f2f35;
+    }
+
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-danger-soft {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #FEE2E2;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 13px;
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Subject cards grid (Pinterest style) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+    }
+
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .subject-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .subject-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+
+    .subject-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .subject-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.32;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pill-neutral {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .pill-red {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .pill-green {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .pill-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .pill-blue {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .card-actions .btn-primary {
+      flex: 1 1 130px;
+    }
+
+    /* Placeholder slot card */
+    .slot-note {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px dashed #D4D4CE;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Quiz / Study / Mistakes / Exam screen */
+    .quiz-container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .quiz-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quiz-subject-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quiz-progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .quiz-progress-inner {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .q-text {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.42;
+      margin: 0 0 20px;
+      white-space: pre-line;
+    }
+
+    /* Streak indicator (2 dots) */
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .streak-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .s-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: inline-block;
+    }
+
+    .s-dot.filled {
+      background: currentColor;
+    }
+
+    /* Pinterest-style answer tiles */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-tile {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+      font-size: 15px;
+      line-height: 1.42;
+    }
+
+    .option-tile:hover:not(:disabled) {
+      border-color: #C7C7C0;
+      background: #FAFAFA;
+    }
+
+    .option-tile:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-text {
+      flex: 1;
+      padding-top: 3px;
+      white-space: pre-line;
+    }
+
+    .option-tile.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532D;
+    }
+
+    .option-tile.correct .opt-letter {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .option-tile.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #7F1D1D;
+    }
+
+    .option-tile.wrong .opt-letter {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .option-tile.selected-exam {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: #1E3A8A;
+    }
+
+    .option-tile.selected-exam .opt-letter {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* Feedback banner */
+    .feedback-banner {
+      margin-top: 16px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fb-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .fb-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .fb-red {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Bottom controls */
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Question navigator drawer */
+    .nav-grid-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-grid-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .nav-cell {
+      height: 34px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-cell.current {
+      outline: 2px solid var(--text);
+      outline-offset: 1px;
+    }
+
+    .nav-cell.st-ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .nav-cell.st-bad {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .nav-cell.st-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .nav-cell.st-exam {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    /* Summary / Results view */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .score-ring {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      border: 7px solid var(--green);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .score-ring.low {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .score-ring.mid {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .score-pct {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .score-sub {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .review-list {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .review-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .review-item.is-wrong {
+      border-left: 4px solid var(--red);
+    }
+
+    .review-item.is-right {
+      border-left: 4px solid var(--green);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0 0 16px;
+    }
+
+    .choice-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .choice-pill {
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .choice-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .footer-bar {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 12px 12px 36px;
+      }
+      .question-card {
+        padding: 16px;
+      }
+      .q-text {
+        font-size: 17px;
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="app"></div>
+  </div>
+
+  <input type="file" id="importFileInput" accept=".json" class="hidden">
+
+  <script>
+    const BUILD_STAMP = "2026-11-30 17:02";
+    const TOTAL_PLANNED_TESTS = 9;
+    const STORAGE_KEY = "december_pwa_tests_state_v1";
+    const LETTERS = ["A", "B", "C", "D"];
+    const TESTS_DATA = [{"id": "t_71069da5b0", "title": "Методика препод английского", "file": "Методика препод английского_test.xlsx", "accent": "#E60023", "soft": "#FFF0F2", "count": 200, "skipped": 0, "questions": [{"id": "q_1_122c5e", "n": 1, "q": "Стратегическая цель обучения", "opts": ["формирование умения письменно излагать прослушанный текст", "формирование у обучаемых готовности и способности к межкультурному общению на изучаемом языке", "формирование рецептивных лексических навыков", "формирование умения выражать свои мысли в письменной форме"], "a": 1}, {"id": "q_2_2ef96b", "n": 2, "q": "Какие науки считаются для методики базисными?", "opts": ["Филология,история,информатика", "Социология,философия,риторика", "Культурология,языкознание,история", "Лингвистика,психология, педагогика"], "a": 3}, {"id": "q_3_7eca7f", "n": 3, "q": "Аудиовизуальные средства обучения", "opts": ["мультимедийные учебники", "Алфавит, буквы, буквосочетания, звуки изучаемого языка", "учебные наглядные пособия, предназначенные для предъявления зрительной и слуховой информации", "сетевые образовательные ресурсы"], "a": 2}, {"id": "q_4_3da420", "n": 4, "q": "Методика как наука", "opts": ["о мире в целом, об общих принципах и закономерностях его бытия и характеризуется систематичностью, полнотой и аргументированностью", "о языке, которая изучает феномен человеческого языка как такового, а также изучает каждый отдельный язык (их группы) различными методами.", "о законах и закономерностях, принципах обучения и воспитания человека на различных возрастных этапах его развития", "система знаний о закономерностях процесса обучения иностранным языкам,опутях,способах,приемах воздействия на него с целью управления им"], "a": 3}, {"id": "q_5_acdf1a", "n": 5, "q": "Вид упражнения, совмещающего два способа учения: ознакомление и повторение - относят к:", "opts": ["Лексико-грамматические", "обучающие", "просмотровые", "ознакомительно-тренировочным упражнениям"], "a": 3}, {"id": "q_6_6f79a5", "n": 6, "q": "Методы исследования в методике преподавания иностранных языков", "opts": ["чтение и анализ литературы, метод наблюдения, тестирование, беседа", "пресс-конференция", "задание на множество", "метод активизации резервных возможностей личности и коллектива"], "a": 0}, {"id": "q_7_8ffd62", "n": 7, "q": "Объект исследования это то,", "opts": ["что познается, то, на что направлена познавательная деятельность.", "аргументировать своё отношение к прочитанному", "основные правила чтения и орфографии", "Что выбирают и используют адекватные языковые формы и средства"], "a": 0}, {"id": "q_8_6a8fae", "n": 8, "q": "Предмет методики - это", "opts": ["накопленные об объекте знания (теории,моделирующиепроцесс обучения в целом) и его фрагменты (цели, задачи, содержание, структура, методы,приемы,средства, способы контроля,формы организацииучебно-воспитательногопроцесса).", "способность понимать виды коммуникативных высказываний", "совокупность необходимых типов, видов и разновидностей упражнений", "способность выбирать и использовать адекватные языковые формы и средства"], "a": 0}, {"id": "q_9_ad207c", "n": 9, "q": "Что изучает общая методика", "opts": ["коммуникативные навыки", "закономерности и особенности процесса обучения иностранным языкам вообще, независимо от того, о каком иностранном языке идет речь", "лингвистические принципы", "послеигровое интервьюирование для выяснения аутентичности поведения и высказываний играющих"], "a": 1}, {"id": "q_10_82d106", "n": 10, "q": "Ветви общей методики", "opts": ["физическая биотическая , психическая и культурная", "исправительная педагогика и логопедия.", "психология,педагогика", "Историческая методика; Экспериментальная методика; сравнительная методика; применение технических средств обучении иностранным языкам"], "a": 3}, {"id": "q_11_9694db", "n": 11, "q": "Частная методика исследует", "opts": ["общие принципы познания, бытия и отношений человека и мира", "обучение тем языковым явлениям, которые являются специфичными для конкретного иностранного языка", "изучение древних и современных языков", "свойства знаков и знаковых систем"], "a": 1}, {"id": "q_12_1076ad", "n": 12, "q": "Основные этапы проведения педагогического эксперимента", "opts": ["подготовительный, организационный, итоговый.", "изучение имеющейся информации в тексте", "разработка целей и задач, гипотезы исследования, подготовку инструментария", "постановка проблемы, постановка целей и задач, выдвижение гипотезы"], "a": 0}, {"id": "q_13_1fd2f1", "n": 13, "q": "Методологические основы:", "opts": ["методологическая процедура эмпирической социологии", "изучение различных теоретических подходов,позволяющих вести исследования по проблемам методики, критический анализ взаимоотношений теории и практики обучения иностранным языкам, выявление белых пятен, существующих в проблематике исследований", "учение о методах, способах и стратегиях исследования предмета", "методы и процедуры научной деятельности"], "a": 1}, {"id": "q_14_371b3c", "n": 14, "q": "Методы указывают на:", "opts": ["связь учебного предмета «Иностранный язык» с другими дисциплинами обязательной школьной программы", "действие учащегося с учебным материалом", "способ упорядоченной взаимосвязанной деятельности учителя и учащегося внутри какой-либо системы", "действие учителя с учебным материалом"], "a": 2}, {"id": "q_15_fd1e5e", "n": 15, "q": "Какой наукой является «методика»", "opts": ["методика обучения как наука, изучающая закономерности успешной передачи социального опыта старшего поколения младшему", "методика обучения иностранным языкам как гуманитарная наука является самостоятельной наукой", "методика обучения как наука, изучающая возникновение, протекание и проявление пси-хологических явлений", "методика обучения как наука,особая форма познания мира, изучающая систему знаний о наиболее общих характеристиках, предельно обобщающих понятиях и фундаментальных принципах"], "a": 1}, {"id": "q_16_dcdaff", "n": 16, "q": "Объект исследования–", "opts": ["явления действительности, которые обусловливают развитие человека", "это то, что познается, то, на что направлена познавательная деятельность.", "воспитание как сознательно и целенаправленно осуществляемый процесс.", "социальное воспитание (социальное поведение) человека."], "a": 1}, {"id": "q_17_ae31ae", "n": 17, "q": "Объектом методики как науки является", "opts": ["процесс обучения иностранному языку", "естественный язык человека", "процесс или явление, порождающее проблемную ситуацию и выбранное для изучения", "определенная область реально существующего мира, реальной действительности"], "a": 0}, {"id": "q_18_681901", "n": 18, "q": "Принцип–", "opts": ["тренировка", "нормативное положение,закономерность,которой следует руководствоваться в целях достижения эффективности обучения", "применение", "овладение навыками,нужными для реализации ситуации общения"], "a": 1}, {"id": "q_19_203192", "n": 19, "q": "Бихевиористский подход", "opts": ["создание внутренней наглядности", "овладение языком путем образования речевых автоматизмов в ответ на предъявляемые стимулы", "овладение тактикой построения диалога", "управление учебно-познавательной деятельностью"], "a": 1}, {"id": "q_20_7e09ce", "n": 20, "q": "Индуктивно-сознательный подход", "opts": ["управление", "овладение языком путем наблюдения за речевыми образцами; в процессе такого наблюдения усваиваются языковые правила и способы их употребления в речи", "моделирование", "стимулирование связной спонтанной речи"], "a": 1}, {"id": "q_21_029917", "n": 21, "q": "когнитивный(познавательный) подход–", "opts": ["создание внутренней наглядности", "содержательный план", "информация", "сознательное овладение языком в последовательности от знаний в виде правил и инструкций к речевым навыкам и умениям на основе усвоенных знаний"], "a": 3}, {"id": "q_22_ede7ec", "n": 22, "q": "интегрированный(сознательно-подсознательный подход –", "opts": ["предусматривает ор-ганическое соединение сознательных и подсознательных компонентов в процессе обучения, что способствует параллельному овладению знаниями и речевыми навыками и умениями", "обучение учащихся чтению и письму", "цели, средства, содержание", "приспособление учащихся к современным требованиям времени"], "a": 0}, {"id": "q_23_2e7117", "n": 23, "q": "Интерактивный подход", "opts": ["предполагает организацию учебного процесса по иностранному языку как социального взаимодействия всех его участников учителя и учеников, учеников между собой", "заключительное подведение итогов фонетической стороны материала", "создание непринужденной обстановки на уроке", "обучение монологической речи"], "a": 0}, {"id": "q_24_119f22", "n": 24, "q": "«технология» –", "opts": ["формирование фонемного слуха", "ознакомление и первичное закрепление", "совокупность принципов,методов (приёмов), средств обучения", "овладение аудитивными навыками"], "a": 2}, {"id": "q_25_a53a86", "n": 25, "q": "Основными методами исследования в методике являются:", "opts": ["презентация", "узнавание", "анализ теоретической литературы по методике и смежным наукам, эксперимент, опытное обучение, пробное обучение,обобщение положительного опыта учителей, научно фиксируемое наблюдение", "повторительное упражнение"], "a": 2}, {"id": "q_26_1a8a8e", "n": 26, "q": "Вспомогательными методами исследования являются", "opts": ["тестирование, анкетирование,беседа,хронометрирование и др.", "подкрепление", "игровая роль", "поиск"], "a": 0}, {"id": "q_27_760b14", "n": 27, "q": "речевой образец –", "opts": ["перессказ", "Повторительное упражнение", "Чтение «для себя»", "это речевая цепочка, которая удовлетворяет вы-двинутым выше четырем критериям – образцовостью, интонационной, структурной и смысловой законченностью"], "a": 3}, {"id": "q_28_4973a4", "n": 28, "q": "единица обучения -", "opts": ["письмо", "речевая единица, обеспечивающая оптимальный переход к формированию определенного фрагмента системы изучаемого языка с учетом этапа обучения", "грамматический подход", "артикулирование"], "a": 1}, {"id": "q_29_3ba0ea", "n": 29, "q": "Вид упражнения в речевой деятельности, включающий некоторые учебные ограничения, а также использование наряду со способом учения «поиск», способа учения - «повторение», относят к:", "opts": ["перессказ", "речевой навык", "лексические", "условно-речевым упражнениям"], "a": 3}, {"id": "q_30_f15609", "n": 30, "q": "Семантизация лексики -", "opts": ["раскрытие значений фонетических единиц", "объяснение произношения", "раскрытие значений грамматической структуры", "раскрытие значений лексических единиц"], "a": 3}, {"id": "q_31_7fe1d5", "n": 31, "q": "Формирование слухо-произносительных навыков происходит на:", "opts": ["на начальном этапе", "на среднем этапе", "на начальном и среднем этапах", "на начальном и всех последующих этапах"], "a": 3}, {"id": "q_32_61a87e", "n": 32, "q": "Ведущей целью обучения иностранным языкам в начальной школе является:", "opts": ["коммуникативная", "воспитательная", "образовательная", "развивающая"], "a": 0}, {"id": "q_33_7add5c", "n": 33, "q": "Какой из перечисленных видов речевой деятельности относится к рецептивным?", "opts": ["чтение", "монологическая речь", "диалогическая речь", "письменная речь"], "a": 0}, {"id": "q_34_9de1a2", "n": 34, "q": "Методический прием, предполагающий поиск оптимального решения проблемы в течение ограниченного периода времени.", "opts": ["ролевая игра", "дискуссия", "ток-шоу", "мозговая атака"], "a": 3}, {"id": "q_35_b8941c", "n": 35, "q": "Автоматизированность — одна из характеристик речевого навыка,", "opts": ["обучение диалогической и монологической речи", "утверждающая, что осуществление операций происходит на подсознательном уровне", "заключительное подведение итогов фонетической стороны материала", "специальное тренировочное упражнение в произношении"], "a": 1}, {"id": "q_36_365122", "n": 36, "q": "Аудирование — это:", "opts": ["тренировка, ознакомление", "процесс восприятия и понимания устной речи", "ознакомление, применение, закрепление", "применение, тренировка, закрепление"], "a": 1}, {"id": "q_37_84862e", "n": 37, "q": "Аудирование предварительно подготовленного текста называется:", "opts": ["функциональностью", "подготовленным аудированием", "системностью", "коммуникативностью"], "a": 1}, {"id": "q_38_13ac12", "n": 38, "q": "Базовое упражнение по обучению аудированию основано на учебном действии", "opts": ["повторение", "письмо", "чтение", "артикулирование"], "a": 0}, {"id": "q_39_ab8525", "n": 39, "q": "В методике обучения иностранным языкам выражение лингвистических или психологических законов является:", "opts": ["лингвистические", "общими методическими принципами", "языковые", "педагогические"], "a": 1}, {"id": "q_40_67d453", "n": 40, "q": "Вид имитативных упражнений, характеризующийся отсроченным воспроизведением заученного", "opts": ["ознакомительные", "грамматические", "репродуктивные упражнения", "лексические"], "a": 2}, {"id": "q_41_a6e8dc", "n": 41, "q": "Вид упражнения в речевой деятельности, включаюsщий некоторые учебные ограничения, а также использование наряду со способом учения «поиск»,способа учения - «повторение» относят к", "opts": ["условно-речевым упражнениям", "речевые", "лексико-грамматические", "устные"], "a": 0}, {"id": "q_42_ab11f6", "n": 42, "q": "Обучением общению на иностранном языке (различным видам речевой деятельности, языковому материалу, тематике) называются:", "opts": ["коммуникативные", "языковые", "теоретические", "практические цели обучения"], "a": 3}, {"id": "q_43_3b0f9a", "n": 43, "q": "Принцип обучения, требующий максимального приближения процесса обучения к реальному процессу общения, называют:", "opts": ["развивающий", "воспитывающий", "наглядности", "коммуникативным"], "a": 3}, {"id": "q_44_41815c", "n": 44, "q": "Речевой деятельностью называется:", "opts": ["деятельность,осуществляемая с помощью языка", "учебная", "познавательная", "педагогическая"], "a": 0}, {"id": "q_45_4babf0", "n": 45, "q": "Семантизация лексики — это:", "opts": ["раскрытие значений фонетических единиц", "раскрытие значений лексических единиц", "выявление смысла", "выявление языка"], "a": 1}, {"id": "q_46_9ca83a", "n": 46, "q": "Способ обучения путем демонстрации, использования наглядных пособий - это:", "opts": ["письмо", "чтение", "говорение", "показ"], "a": 3}, {"id": "q_47_b296f2", "n": 47, "q": "Учебная деятельность - это:", "opts": ["вид социальной деятельности, направленный на передачу от поколения к поколению накопленных человечеством культуры и опыта", "деятельность, направленная на исполнение или создание каких-либо эстетических ценностей", "деятельность, осуществляемая с целью передачи или получения знаний и формирования навыков и умений", "совокупность последовательных действий, предпринимаемых организаторами образования"], "a": 2}, {"id": "q_48_086e39", "n": 48, "q": "Языковая оснащенность - это", "opts": ["системным", "фонетический", "одна из характеристик речевого навыка", "письменный"], "a": 2}, {"id": "q_49_a3d491", "n": 49, "q": "Эксплицитный подход — это", "opts": ["учет содержания учебного материала", "устно-слуховой метод", "формирование грамматических навыков на основе усвоения грамматических правил", "тренировка, ознакомление"], "a": 2}, {"id": "q_50_29de7e", "n": 50, "q": "Среди подходов к формированию грамматических навыков существует:", "opts": ["диктант", "эксплицитный подход", "лексический навык", "повторение"], "a": 1}, {"id": "q_51_f8c355", "n": 51, "q": "Способ учения, первый этап формирования навыков и умений, заключающийся в восприятии нового явления, называется:", "opts": ["ознакомление", "поиск", "подкрепление", "показ"], "a": 0}, {"id": "q_52_86703d", "n": 52, "q": "Способ обучения, заключающийся в оценке действий учащихся, и которому всегда предшествует контроль", "opts": ["ознакомление", "объяснение", "подкрепление", "поиск"], "a": 2}, {"id": "q_53_8ef9e9", "n": 53, "q": "Речь учителя по любому предмету выполняет важную и ответственную функцию в учебно-воспитательном процессе и называется", "opts": ["речевым поведением", "произносительным навыкам", "грамматическим навыком", "лексическим навыком"], "a": 0}, {"id": "q_54_ddaf03", "n": 54, "q": "Семантизация лексики — это", "opts": ["раскрытие значений фонетических единиц", "раскрытие значений грамматической структуры", "объяснение произношения", "раскрытие значений лексических единиц"], "a": 3}, {"id": "q_55_196d22", "n": 55, "q": "При обучении монологической речи используют", "opts": ["артикулирование", "дискуссии", "домашнее задание", "контроль"], "a": 1}, {"id": "q_56_fc493f", "n": 56, "q": "Подготовительные упражнения, часть из которых может выполняться в письменном виде,используется при обучении", "opts": ["дискуссии", "монологической речи", "диалогической речи", "письму"], "a": 1}, {"id": "q_57_958fa9", "n": 57, "q": "Цель обучения ИЯ", "opts": ["практическая", "все варианты верны", "образовательная", "воспитательная"], "a": 1}, {"id": "q_58_aef3af", "n": 58, "q": "К какой дисциплине отнести страноведение", "opts": ["историческая", "культурология", "географическая дисциплина", "педагогика"], "a": 2}, {"id": "q_59_8fc2d3", "n": 59, "q": "Вспомогательные средства обучения -это", "opts": ["принцип отбора языкового материала", "способ взаимодействия между учителем и учениками", "средства, помогающие учителю осуществлять свои функции", "движение органов речи"], "a": 2}, {"id": "q_60_062bf5", "n": 60, "q": "Лингвистическая компетенция", "opts": ["знание словарных единиц и грамматических правил", "способность выбирать и использовать адекватные языковые формы и средства", "использование различных предметов, знаний культурных особенностей носителей языка", "способность понимать виды коммуникативных высказываний"], "a": 0}, {"id": "q_61_fff907", "n": 61, "q": "Что представляет наибольшую трудность для активного усвоения слов?", "opts": ["употребление слова", "графическая и звуковая формы слова", "несовпадение объема значений слова", "синонимы"], "a": 2}, {"id": "q_62_23d103", "n": 62, "q": "При подготовке к уроку должен ли учитель ознакомиться с учебным материалом для данного урока?", "opts": ["Нет", "по желанию учителя", "обязательно должен", "вэтом нет необходимости"], "a": 2}, {"id": "q_63_0db7cf", "n": 63, "q": "Как называется отрицательное влияние родного языка при обучении иностранному?", "opts": ["аппроксимация", "рецепция", "перенос навыков и умений", "интерференция"], "a": 3}, {"id": "q_64_dd9a36", "n": 64, "q": "К активным методам обучения относятся:", "opts": ["эвристическая беседа; метод дебатов; метод \"мозгового штурма\"; метод \"круглого стола\"; метод \"деловой игры\"", "групповая, коллективная, творческая", "методы контроля в обучении; письменные работы", "эвристическая беседа, диспут, лабораторная работа"], "a": 0}, {"id": "q_65_c0b467", "n": 65, "q": "Процесс, связанный с определенным порядком между учеником и преподавателем", "opts": ["контроль", "проверка", "метод", "анализ"], "a": 2}, {"id": "q_66_ca1e93", "n": 66, "q": "Новые технологии-", "opts": ["инструмент, повышающий возможности учащегося", "инструмент, усиливающий возможности педагога", "важный инструмент, повышающий интерес учащегося", "основной инструмент в усвоении знаний"], "a": 1}, {"id": "q_67_68a7ff", "n": 67, "q": "Выполняет функцию заинтересованности ученика-", "opts": ["методы", "тренировочные работы", "наглядные пособия", "задания"], "a": 2}, {"id": "q_68_4c9fd9", "n": 68, "q": "Подходы к оценке знаний учащихся", "opts": ["оценка", "интервью", "тестирование", "все ответы правильные"], "a": 3}, {"id": "q_69_0b18a0", "n": 69, "q": "Разработаны методические сборники по изучению иностранного языка через обучение", "opts": ["Мередит К", "М. Уэст", "Темпл Ч", "Стилл Дж"], "a": 1}, {"id": "q_70_892c65", "n": 70, "q": "Фонетическая зарядка – это:", "opts": ["специальное тренировочное упражнение в произношении", "заключительное подведение итогов фонетической стороны материала", "отработка фонетической стороны нового лексического материала", "отработка фонетической стороны нового грамматического материала"], "a": 0}, {"id": "q_71_712faf", "n": 71, "q": "В методике обучения иностранным языкам выражение лингвистических или психологических законов является:", "opts": ["целью обучения", "общими методическими принципами", "содержанием обучения", "репродуктивными упражнениями"], "a": 1}, {"id": "q_72_2475fc", "n": 72, "q": "Идея обучения иностранному языку учащихся возникла впервые в:", "opts": ["России", "Англии", "Америке", "Казахстане"], "a": 2}, {"id": "q_73_9fee29", "n": 73, "q": "В результате эксперимента ученые выявили, что:", "opts": ["возраст не оказывает большого влияния на способность детей в изучении иностранного языка", "чем позже дети начинают учить иностранный язык, тем лучше они им овладевают", "чем раньше дети начинают учить иностранный язык, тем лучше они им овладевают", "дошкольники и учащиеся начальной школы не проявили большой способности к изучению иностранного языка"], "a": 2}, {"id": "q_74_008610", "n": 74, "q": "Заучивание иностранных слов, предложений дается детям дошкольного возраста и начальной школы:", "opts": ["учащимся начальной школы легче", "одинаково", "одинаково трудно", "дошкольникам легче"], "a": 3}, {"id": "q_75_22623e", "n": 75, "q": "Учащихся 1-го класса обучают:", "opts": ["чтению и письму", "аудированию и говорению", "чтению и говорение", "письму и аудированию"], "a": 1}, {"id": "q_76_b8fe63", "n": 76, "q": "При конструировании начального курса обучения наиболее важным является:", "opts": ["учет содержания учебного материала", "учет принципов обучения", "учет особенностей возраста", "учет различий в грамматических структурах иностранного и родного языков"], "a": 2}, {"id": "q_77_a29ea0", "n": 77, "q": "Фиксация внимания на ошибках (детей в начальной школе) может способствовать:", "opts": ["отбить интерес учащихся к занятиям языком", "повысить активность учащихся", "повысить интерес к иностранному языку", "успеху учащихся в учебной деятельности"], "a": 0}, {"id": "q_78_5c67ef", "n": 78, "q": "При введении новых слов учащиеся:", "opts": ["пишут", "обязательно повторяют слово за учителем", "не повторяют слово, поскольку слушают его несколько раз", "повторяют слово за учителем по желанию"], "a": 1}, {"id": "q_79_b70593", "n": 79, "q": "Внеклассные формы работы – это:", "opts": ["каждодневные уроки", "утренники, конкурсы, олимпиады, вечера, КВН, кружки, викторины", "оценивание языковой подготовки, индивидуальный опрос", "тесты, семинары, консультации"], "a": 1}, {"id": "q_80_ead67e", "n": 80, "q": "Схемы-модели служат:", "opts": ["для введения грамматического материала", "для лучшего усвоения слов", "для введения лексического материала", "для введения грамматического материала, регулярного повторения и закрепления речевых образцов"], "a": 3}, {"id": "q_81_4e03fb", "n": 81, "q": "Какой принцип предполагает учет специфики и возможностей возраста?", "opts": ["принцип коллективно-индивидуализированного взаимодействия", "принцип активности", "принцип доступности и посильности", "принцип осознанного овладения иностранным языком"], "a": 2}, {"id": "q_82_7af228", "n": 82, "q": "В содержание обучения для детей раннего школьного возраста включаются:", "opts": ["базовые речевые образцы и средства для моделирования этих моделей, наборы существительных, глаголов, прилагательных, наречий, стихи, песни", "наборы существительных, глаголов, прилагательных, наречий", "стихи, песни", "речевые образцы"], "a": 0}, {"id": "q_83_1bf247", "n": 83, "q": "На первом году обучения иностранному языку происходит формирование:", "opts": ["фонетических и грамматических навыков", "обучение аудированию", "фонетических и лексических навыков", "фонетических, лексических и грамматических навыков, обучение аудированию и говорению"], "a": 3}, {"id": "q_84_da49be", "n": 84, "q": "Повторение пройденного материала происходит:", "opts": ["в конце пройденной темы", "в повторении нет необходимости", "на каждом уроке", "в конце пройденного раздела"], "a": 2}, {"id": "q_85_625e20", "n": 85, "q": "Обучение говорению детей означает:", "opts": ["обучение монологической речи", "обучение диалогической и монологической речи", "правильного ответа нет", "обучение диалогической речи"], "a": 1}, {"id": "q_86_77bd46", "n": 86, "q": "Игра – это:", "opts": ["стилистический прием", "грамматический подход", "минуты отдыха на уроке", "речевая деятельность на уроке"], "a": 3}, {"id": "q_87_2dc955", "n": 87, "q": "Использование игры на уроке преследует следующие цели:", "opts": ["обучение монологической речи", "овладение видами речевой деятельности как средствами общения", "создание непринужденной обстановки на уроке", "формирование новых качеств личности"], "a": 1}, {"id": "q_88_fcc14f", "n": 88, "q": "Говорение существует в форме:", "opts": ["только монолога", "только диалога", "нет верного ответа", "монолога и диалога"], "a": 3}, {"id": "q_89_cccc49", "n": 89, "q": "Вид упражнения, цель которого ознакомить учащихся с новым материалом, называют:", "opts": ["репродуктивным упражнениям", "ознакомительным упражнением", "тренировочным упражнениям", "ознакомительно-тренировочным упражнениям"], "a": 1}, {"id": "q_90_f0e122", "n": 90, "q": "Вспомогательные средства обучения, включающие вычислительную технику, магнитофон, видеомагнитофоны, электрофоны, кинопроекторы, фильмоскопы, кодоскопы и т.п. относятся к:", "opts": ["техническим средствам обучения", "общим средствам обучения", "учебно-воспитательным средствам обучения", "нетехническим средствам обучения"], "a": 0}, {"id": "q_91_cb1772", "n": 91, "q": "Грамматический навык — это:", "opts": ["способность автоматизированно извлекать из долговременной памяти фонетические средства речи", "способность автоматизированно извлекать из долговременной памяти лексические средства речи", "способность автоматизированно использовать технические средства обучения", "способность автоматизированно извлекать из долговременной памяти грамматические средства речи"], "a": 3}, {"id": "q_92_804629", "n": 92, "q": "Диалог реализуется только в:", "opts": ["упражнениях", "учебнике", "письменной речи", "устной речи"], "a": 3}, {"id": "q_93_11a4a8", "n": 93, "q": "Урок английского языка должен решать следующие задачи:", "opts": ["развивающие", "домашнее задание", "практические", "образовательные, воспитательные, развивающие, практические"], "a": 3}, {"id": "q_94_bd0128", "n": 94, "q": "Принцип обучения, требующий максимального приближения процесса обучения к реальному процессу общения, называют:", "opts": ["коммуникативным", "ситуативным", "системным", "функциональным"], "a": 0}, {"id": "q_95_5fb6a3", "n": 95, "q": "Способ обучения путем изложения правил, описания значения слов и т.п.,", "opts": ["повторение", "объяснение", "ознакомление", "поиск"], "a": 1}, {"id": "q_96_d02ace", "n": 96, "q": "Способ обучения, заключающийся в оценке действий учащихся, и которому всегда предшествует контроль", "opts": ["поиск", "подкрепление", "повторение", "ознакомление"], "a": 1}, {"id": "q_97_d8dba8", "n": 97, "q": "Способ учения, предполагающий получение знаний через самостоятельные мыслительные действия для решения возникающих в процессе учения задач — это:", "opts": ["поиск", "подкрепление", "повторение", "ознакомление"], "a": 0}, {"id": "q_98_a79504", "n": 98, "q": "Для того, чтобы все ученики имели больше возможностей и времени для общения на уроке, необходимо:", "opts": ["давать больше языковых упражнений", "больше заучивать тексты наизусть", "выполнять письменные упражнения", "шире использовать групповые и парные режимы работы, создавать игровые ситуации"], "a": 3}, {"id": "q_99_7ea7bd", "n": 99, "q": "Речь – это:", "opts": ["односторонний процесс", "трехсторонний процесс", "двусторонний процесс", "чтение"], "a": 2}, {"id": "q_100_19e024", "n": 100, "q": "В целях лучшего понимания:", "opts": ["полезно повторное слушание", "учащиеся могут слушать текст неограниченное количество раз", "учащиеся должны слушать текст только один раз", "учащиеся должны слушать текст пять раз"], "a": 0}, {"id": "q_101_852a3f", "n": 101, "q": "Наука о законах человеческого познания есть психология педагогика, философия, социология", "opts": ["социалогия", "философия", "педагогика", "психология"], "a": 3}, {"id": "q_102_e3143f", "n": 102, "q": "Детская работа, которая в основном ориентирована на изучение иностранного языка, представляет собой комплексную реализацию принципов целей обучения", "opts": ["все ответы правильные", "диалогическая и монологическая речь, аудирование", "овладение в процессе обучения детской лексикой", "языковые навыки"], "a": 3}, {"id": "q_103_75a3a3", "n": 103, "q": "Как влияет на ребенка использование игровых элементов в обучении английскому языку", "opts": ["улучшает память", "повышает интерес к иностранным языкам", "все ответы правильные", "помогает лучше понять новую тему"], "a": 0}, {"id": "q_104_c25971", "n": 104, "q": "Средняя группа детей в детском саду", "opts": ["5-6 лет", "6-7 лет", "4-5 лет", "3-4 года"], "a": 2}, {"id": "q_105_88aafe", "n": 105, "q": "Как называется детский труд:", "opts": ["в сервисе", "самообразование", "обеспечивать себя", "уровень самооценки"], "a": 1}, {"id": "q_106_6b394e", "n": 106, "q": "Как можно получить информацию о ходе и результатах учебного процесса?", "opts": ["тренировочные упражнения", "диагностика", "упражнения", "зачет"], "a": 0}, {"id": "q_107_cc1069", "n": 107, "q": "Обучение и воспитание детей с нормально развитыми нарушениями речи.", "opts": ["тифлопедагогика", "логопедия", "олигофренопедагогика", "сурдопедагогика"], "a": 1}, {"id": "q_108_a3f65d", "n": 108, "q": "Это называется областью реальности, где играют дети.", "opts": ["ролевые", "с содержаниием", "принципы", "сюжет"], "a": 3}, {"id": "q_109_1d51e9", "n": 109, "q": "Охват детей государственным дошкольным образованием в Республике Казахстан.", "opts": ["0.8", "70 %", "0.9", "0.86"], "a": 1}, {"id": "q_110_29536c", "n": 110, "q": "Область педагогики, разрабатывающая теорию воспитания и обучения.", "opts": ["методика", "воспитание", "дидактика", "грамматика"], "a": 2}, {"id": "q_111_629f5d", "n": 111, "q": "Как ценностный этап жизни человека всестороннее развитие ребенка в полной мере указывается в государственном стандарте в соответствии с возрастными особенностями ребенка.", "opts": ["объект воспитательного воздействия", "цель министерства образования", "цель дошкольного образования", "объект исследования детской психологии"], "a": 0}, {"id": "q_112_39dfc1", "n": 112, "q": "Наука об образовании, обучении и воспитании детей в первые годы их жизни называется дошкольной.", "opts": ["антропология", "педагогика", "социалогия", "психология"], "a": 3}, {"id": "q_113_1d3f7c", "n": 113, "q": "Как называются развивающие игры?", "opts": ["руководство", "дидактический", "театральный", "мобильный"], "a": 3}, {"id": "q_114_6d821f", "n": 114, "q": "Дети-сироты и дети оставшиеся без попечения родителей, остальные дети дошкольного возраста", "opts": ["7 лет", "3 года", "5 лет", "2 года"], "a": 1}, {"id": "q_115_6eea47", "n": 115, "q": "Игровые элементы, специально разработанные для развлечения детей.", "opts": ["игрушки", "примеры", "фигурки", "стандарты"], "a": 1}, {"id": "q_116_c92c2b", "n": 116, "q": "В каких играх ребенок проявляет свои художественные достижения?", "opts": ["ручная работа", "дидактический", "исследование", "творчество"], "a": 1}, {"id": "q_117_526e7f", "n": 117, "q": "Место ребенка в сознании", "opts": ["сюжет", "принципы", "оглавление", "главы"], "a": 2}, {"id": "q_118_6b8d5d", "n": 118, "q": "В каком возрасте важным показателем является самооценка и самооценка детей?", "opts": ["10 лет", "9 лет", "4 года", "6 лет"], "a": 1}, {"id": "q_119_c53a94", "n": 119, "q": "Варианты традиционной структуры урока", "opts": ["найти рингтоны", "организация помощи детям", "использование лучей «Цветовое настроение»", "знакомить детей с новой темой, повторять в течение 2-4 минут"], "a": 0}, {"id": "q_120_094841", "n": 120, "q": "Учебный процесс осуществляется по следующим направлениям", "opts": ["содержание образования и обучения", "физическое развитие, социальное и личностное развитие, когнитивное развитие речи", "«Отношения» в образовании.", "«Образование» — это область образования."], "a": 3}, {"id": "q_121_e15eb6", "n": 121, "q": "Автор методики натурных экспериментов и программы исследования личности.", "opts": ["В.П.Кащенко", "Н.Н.Гротто", "A.Ф. Лазурский", "Н.И.Пирогов"], "a": 3}, {"id": "q_122_52df37", "n": 122, "q": "Тип условной оценки, выраженный в баллах", "opts": ["показатель", "измерение", "знак", "качество"], "a": 3}, {"id": "q_123_2cfeaf", "n": 123, "q": "Ведущая служба педагогической диагностики.", "opts": ["контроль", "ведущая функция обратной связи в процессе обучения", "предсказывание", "эффективность обучения"], "a": 0}, {"id": "q_124_36ecb3", "n": 124, "q": "Какова концепция мониторинга?", "opts": ["психологический", "педагогический", "социологический", "функциональный"], "a": 0}, {"id": "q_125_5b3353", "n": 125, "q": "Педагогический процесс - как раскрыть индивидуальность и неповторимость каждого ребенка.", "opts": ["развитие", "объективные требования", "его эмоциональная сфера", "новый технологический процесс"], "a": 0}, {"id": "q_126_b4fc5f", "n": 126, "q": "Педагогическая полезность методического инструмента", "opts": ["произносить фразы правильно", "триединство языков-основа полиязычной личности ретінде үйрету", "понимать и воспринимать речь на другом языке", "трехязычие"], "a": 0}, {"id": "q_127_faff57", "n": 127, "q": "Мнение Д. Эльконина-на начальном этапе дети становятся целенаправленными и устойчивыми в зависимости от сложности их деятельности и темпов общего развития.", "opts": ["интерес", "повышение квалификации", "ум", "поиск"], "a": 2}, {"id": "q_128_a9054b", "n": 128, "q": "Как называют желание детей чему-то научиться?", "opts": ["все вопросы правильные", "стремление знать", "когнитивная мотивация", "интерес"], "a": 0}, {"id": "q_129_6f7e84", "n": 129, "q": "Если необходимо беспрепятственно изучать опыт детей, кто для этого проводит какие-либо мероприятия?", "opts": ["психолог", "учитель", "все вопросы пра-вильные", "воспитатель"], "a": 2}, {"id": "q_130_6d225c", "n": 130, "q": "Значение и особенности преподавания английского языка", "opts": ["повествовательная компетенция", "новый технологический процесс", "овладение языком", "заложить основу навыков ребенка в овладении и использовании простых слов, развивать разговорную речь"], "a": 0}, {"id": "q_131_8bf761", "n": 131, "q": "Основы преподавания английского языка в раннем возрасте", "opts": ["для подачи дополнения к уроку", "свободная речь", "пробуждение интереса", "способности детей общаться на английском языке негіздерін меңгеру"], "a": 1}, {"id": "q_132_2a9015", "n": 132, "q": "Одна глава дидактики", "opts": ["педагогика", "политология", "философия", "психология"], "a": 1}, {"id": "q_133_16c00e", "n": 133, "q": "Каждый метод педагогического процесса включает в себя его составляющие.", "opts": ["педагогические средства", "методические принципы", "методологические методы", "обязанности учителя"], "a": 3}, {"id": "q_134_412156", "n": 134, "q": "Субъекты педагогического процесса", "opts": ["общество", "учителя и родители", "только учителя", "только студенты"], "a": 2}, {"id": "q_135_bb6bf1", "n": 135, "q": "Целенаправленный процесс обучения и воспитания на благо личности", "opts": ["послушание", "развитие", "похвала", "образование"], "a": 0}, {"id": "q_136_20e655", "n": 136, "q": "Обучение и воспитание детей с нарушением нормально развитой речи", "opts": ["сурдопедагогика", "логопедия", "олигофренопедагогика", "педагогика"], "a": 2}, {"id": "q_137_44240f", "n": 137, "q": "Каковы закономерности,методы и принципы обучения", "opts": ["анализ", "дидактика", "воспитание", "эксперимент"], "a": 3}, {"id": "q_138_476bf6", "n": 138, "q": "Понимание цели обучения, умение применять на практике-суть принципа", "opts": ["последовательность", "доступность", "научный", "ум"], "a": 0}, {"id": "q_139_a27612", "n": 139, "q": "Родители и ребенок обязаны нормально функционировать в семье.", "opts": ["любовь", "вера", "любопытство", "долг"], "a": 0}, {"id": "q_140_e83505", "n": 140, "q": "Какая методология?", "opts": ["педагогическое мастерство учителя", "обучение детей иностранному языку", "учить понимать язык", "способность достигать поставленной цели"], "a": 0}, {"id": "q_141_3f6231", "n": 141, "q": "Если учитель достигает нескольких дидактических целей на этапах урока -", "opts": ["повторение урока", "урок совершенствования", "смешанные уроки", "проверка урока"], "a": 3}, {"id": "q_142_c4d7b7", "n": 142, "q": "\"Ребенок-это дитя природы\", - сказал он.", "opts": ["Ы. Алтынсарин", "А. Құнанбаев", "В. А. Сухомлинский", "М. Әуезов"], "a": 2}, {"id": "q_143_42355f", "n": 143, "q": "Постоянно совершенствуется искусство воспитания и обучения.", "opts": ["поэзия", "мастерство", "учитель", "рисование"], "a": 0}, {"id": "q_144_bec8f3", "n": 144, "q": "Служит для поддержания интереса ребенка", "opts": ["наглядные пособия", "методы", "упражнения", "задание"], "a": 0}, {"id": "q_145_f33e6c", "n": 145, "q": "Инновация -", "opts": ["развитие", "внедрение инноваций", "совершенствование учебного процесса", "улучшение результата"], "a": 3}, {"id": "q_146_35d888", "n": 146, "q": "Новые технологии", "opts": ["средство повышения потенциала учителя", "инструмент, повышающий способности учащегося", "важный инструмент для повышения интереса студентов", "основное средство получения знаний"], "a": 0}, {"id": "q_147_26c4a2", "n": 147, "q": "Активные методы обучения включают:", "opts": ["группа, коллектив, творчество", "методы контроля в обучении; письменные работы", "эвристическая беседа, дискуссия, лабораторная работа", "эвристическая беседа; метод обсуждения; метод \"мозгового штурма\"; метод круглого стола; метод \"деловой игры\""], "a": 2}, {"id": "q_148_64b504", "n": 148, "q": "Это необходимый этап образовательного процесса, позволяющий детям получать ежедневное систематическое образование, самостоятельно его пополнять.", "opts": ["оценка", "обучение", "контроль", "воспитание"], "a": 0}, {"id": "q_149_6eed33", "n": 149, "q": "Интерактивные методы обучения", "opts": ["\"Обсуждение\"", "\"Сообщество\"", "\"Мозаика\", \"Горячий стул\"", "\"6 умных ворот \""], "a": 2}, {"id": "q_150_b46acb", "n": 150, "q": "Преобладающая форма обучения на традиционном уроке -", "opts": ["организация групповой и парной работы", "индивидуальная оценка", "проверка задании", "объяснение"], "a": 0}, {"id": "q_151_771f57", "n": 151, "q": "С какого языка происходит слово Эксперимент ...", "opts": ["персидский", "арабский", "греческий", "латын"], "a": 3}, {"id": "q_152_05efb9", "n": 152, "q": "Основные методы обучения английскому языку", "opts": ["регулирование", "разговорный метод", "чтение вслух", "чтение"], "a": 3}, {"id": "q_153_c07e2a", "n": 153, "q": "Фонетическая запись слова", "opts": ["транскрипция", "мысль", "разговор", "указ"], "a": 0}, {"id": "q_154_d3dc44", "n": 154, "q": "Научиться писать на английском означает", "opts": ["знание буквенно-звуковой системы языка, умение говорить, произносить и использовать", "делать упражнения", "использовать дидактические материалы", "чтение заученного текста или стихотворения"], "a": 3}, {"id": "q_155_5fea8c", "n": 155, "q": "Дополнительные учебные пособия включают в себя", "opts": ["родительское собрание", "лекция", "семинар", "компьютеры и видеоматериалы"], "a": 2}, {"id": "q_156_fcba9d", "n": 156, "q": "Традиционные методы научно-педагогического исследования", "opts": ["аннотация", "цитата", "проза", "рассказ"], "a": 1}, {"id": "q_157_87b8fe", "n": 157, "q": "Основной инструмент личностного развития", "opts": ["педагогогическое образование", "действие", "педагогическое образование", "социальная среда"], "a": 2}, {"id": "q_158_124bc4", "n": 158, "q": "Область науки, изучающая конструирование речи", "opts": ["контрастты лингвистика", "социолингвистика", "компьютерная лингвистика", "психолингвистика"], "a": 0}, {"id": "q_159_ff9bf8", "n": 159, "q": "Содержание обучения состоит из 3 основных компoнентов:", "opts": ["лингвистические, пси-хологические, методические", "мышление, опыт, проверка", "разработка, тестирование, мышление", "знания, знания, мышление"], "a": 1}, {"id": "q_160_05d0c1", "n": 160, "q": "Наука, изучающая закономерности развития психики человека", "opts": ["народная педагогика", "психология", "педагогика", "дифектология"], "a": 0}, {"id": "q_161_c4d22e", "n": 161, "q": "Назовите три основных типа обучения", "opts": ["знания, обучения, мышление", "білім, білім, даму", "ойлау, тәжірибе, тексеру", "разработка, тестирование мышления,"], "a": 0}, {"id": "q_162_18e3fa", "n": 162, "q": "Многократная передача и запоминание учебного материала через органы слуха, речи и зрения", "opts": ["контроль", "мышление", "представление", "упражнение"], "a": 3}, {"id": "q_163_6114e6", "n": 163, "q": "Целостное направление, основанное на конкретной цели, содержании и принципах обучения", "opts": ["анализ", "проверка", "метод", "контроль"], "a": 0}, {"id": "q_164_4ca976", "n": 164, "q": "Основная цель учителя английского языка", "opts": ["укрепление практических и теоретических знаний", "приобретение опыта для закрепления теоретических знаний", "проведение исследований", "получить опыт"], "a": 1}, {"id": "q_165_91f3e7", "n": 165, "q": "Плодотворные годы в методике преподавания английского языка.", "opts": ["90-е годы", "60-е годы", "70-е годы", "80-е годы"], "a": 0}, {"id": "q_166_44e8ee", "n": 166, "q": "Практическая цель обучения иностранному языку", "opts": ["умение читать ежедневно", "коммуникативный фокус", "получение опыта", "рациональность укрепление знаний"], "a": 0}, {"id": "q_167_9e47b3", "n": 167, "q": "Изучение английского языка", "opts": ["проверка чтения и письма", "только чтение", "идентификация", "только проверка записи"], "a": 2}, {"id": "q_168_d65e96", "n": 168, "q": "Педагогическая деятельность, формы", "opts": ["учитель", "личность", "индивид", "группа"], "a": 3}, {"id": "q_169_ab2560", "n": 169, "q": "В трудах каких ученых подробно описаны методы контроля и оценки, самооценки, парной оценки?", "opts": ["Ш. А. Амонашвили, Ю. К.Бабанский, М. Н. Скаткин,", "С. Н. Водолад,", "Ю. К. Бабанский, А.В.Кудрявцев", "Ш. А. Амонашвили, С. Н. Водолад"], "a": 2}, {"id": "q_170_e9e212", "n": 170, "q": "Из какого языка взято слово «тест»", "opts": ["английский", "французский", "латинский", "персидский"], "a": 3}, {"id": "q_171_381e87", "n": 171, "q": "Личность -", "opts": ["индивид", "плод общественной жизни, живой организм", "поколение", "плод общественной жизни, действия"], "a": 1}, {"id": "q_172_0072cc", "n": 172, "q": "Система, созданная Коменским?", "opts": ["система мысли", "классные занятия", "система практики", "справочная система рефератов"], "a": 1}, {"id": "q_173_ad473c", "n": 173, "q": "Скульптор духовного мира подростка", "opts": ["менеджер", "народный учитель", "представитель", "доктор"], "a": 0}, {"id": "q_174_0ea3d0", "n": 174, "q": "Устное или письменное общение между двумя сторонами", "opts": ["чтение", "рисование", "монолог", "диалог"], "a": 2}, {"id": "q_175_64343c", "n": 175, "q": "По личностным качествам учителя (С. А. Амонашвили)", "opts": ["все варианты верны", "быть открытым и честным", "полная преданность своему делу", "милосердие"], "a": 0}, {"id": "q_176_517d23", "n": 176, "q": "Работа школы молодого учителя может быть организована в составе ...", "opts": ["в школе", "в школе передового опыта", "малая группа организация", "в организациях"], "a": 2}, {"id": "q_177_439ddc", "n": 177, "q": "Возникновение деятельности педагогов и детей в реализации целей учебного процесса.", "opts": ["форма организации обучения", "методика", "методы", "опыт"], "a": 0}, {"id": "q_178_009399", "n": 178, "q": "Индивидуальный учебный документ, адресованный каждому учителю", "opts": ["структура урока", "индивидуальный план урока", "учебник", "учебный план"], "a": 0}, {"id": "q_179_f1c544", "n": 179, "q": "Технические средства обучения иностранному языку", "opts": ["компьютер", "аудиовизуалды", "структура урока", "техникалық жарықтандыру"], "a": 1}, {"id": "q_180_ffdfa1", "n": 180, "q": "Это последовательность.....", "opts": ["метод стимуляции", "дидактический принцип", "готовность к приему", "метод обучения"], "a": 0}, {"id": "q_181_79e583", "n": 181, "q": "Метод передачи учебного материала – монолог, который представляет собой органичное обогащение формы методом обучения", "opts": ["рассказ", "лекция", "иллюстрация", "совет"], "a": 0}, {"id": "q_182_6b0a16", "n": 182, "q": "Основная единица педагогического процесса", "opts": ["педагогическое задание", "педагогический совет", "педагогический метод", "педагогический инструмент"], "a": 3}, {"id": "q_183_6fcab3", "n": 183, "q": "Включает метод экспериментального моделирования педагогического явления и условия его прохождения", "opts": ["рассказы", "эксперимент", "опыт обучения", "исследование производительности"], "a": 1}, {"id": "q_184_4e1bfe", "n": 184, "q": "Это гуманизация образования", "opts": ["связь естествознания и политехнического образования", "сочетание научных и гуманитарных наук", "область естественных и гуманитарных наук", "гуманизм в образовании"], "a": 2}, {"id": "q_185_c8f2e5", "n": 185, "q": "Государственный документ, используемый учителем для работы в определенном классе.", "opts": ["учебная программа", "дневник", "работа с родителями", "самостоятельная работа"], "a": 0}, {"id": "q_186_4596be", "n": 186, "q": "Желанием человека воспроизвести поведение других людей.", "opts": ["упражнение", "контроль", "моделирование", "подражание"], "a": 2}, {"id": "q_187_4080de", "n": 187, "q": "Виды наказаний в педагогике включают:", "opts": ["штрафы и право на образование", "моральные и словесные обвинения", "лишение права на образование", "штрафы и пени"], "a": 2}, {"id": "q_188_edc429", "n": 188, "q": "Учебная деятельность для детей", "opts": ["команды", "учебные пособия", "педагогическая ситуация", "коллективный"], "a": 3}, {"id": "q_189_3c96e9", "n": 189, "q": "Изучает язык как реальную систему символов", "opts": ["компонент", "гуманитарные науки", "лингвистика", "естественные науки"], "a": 3}, {"id": "q_190_87c378", "n": 190, "q": "Процесс определенного порядка между детьми и учителем", "opts": ["метод", "контроль", "проверка", "анализ"], "a": 0}, {"id": "q_191_5e01d9", "n": 191, "q": "Путь к цели", "opts": ["контроль", "проверка", "анализ", "метод"], "a": 1}, {"id": "q_192_e6f620", "n": 192, "q": "Требования к уровню подготовки младших школьников: Фонетика.", "opts": ["основные правила чтения и правописания", "все ответы верны", "особенности интонации основных предложений", "алфавит, буквы, буквосочетания, звуки изучаемого языка"], "a": 3}, {"id": "q_193_62b1f1", "n": 193, "q": "Формы ролевой игры", "opts": ["диалог-вопрос", "пресс конференция", "телеконференция", "круглый стол"], "a": 3}, {"id": "q_194_3a3a4f", "n": 194, "q": "Личность ребенка, которая гармонично развита и готова взаимодействовать с соответствующей средой?", "opts": ["воспитания", "средства воспитания", "цель воспитания", "результат воспитания"], "a": 3}, {"id": "q_195_38fc5f", "n": 195, "q": "Начальная форма мысли", "opts": ["понятие", "уточнение", "анализ", "синтез"], "a": 0}, {"id": "q_196_97dfe5", "n": 196, "q": "Грамматический навык — это:", "opts": ["способность автоматизированно извлекать из долговременной памяти грамматические средства речи", "процесс восприятия и понимания устной речи", "средства, помогающие учителю осуществлять свои функции", "наука об образовании и обучении, совокупность принципов, содержания, методов и средств обучения"], "a": 0}, {"id": "q_197_21f963", "n": 197, "q": "Обучающие действия — это:", "opts": ["развитии и совершенствовании механизмов аудирования", "опыта одной группе людей другой, задачей которого является формирование навыков и умений", "действия учителя, непосредственно направленные на передачу знаний и формирование навыков и умений", "практические цели обучения"], "a": 2}, {"id": "q_198_bede48", "n": 198, "q": "При обучению диалогической речи на начальном этапе формируются:", "opts": ["раскрытие значений лексических единиц", "способность управлять своими навыками для решения задач, возникающих в ходе деятельности", "произносительные и элементарные грамматические навыки", "совокупность обстоятельств и отношений, включенных в коммуникацию"], "a": 2}, {"id": "q_199_aac8a2", "n": 199, "q": "Форма обучения, характерная для младших школьников", "opts": ["педагогические игры", "визуализация", "урок", "педагогическая технология"], "a": 0}, {"id": "q_200_70ab38", "n": 200, "q": "Первый, кто рассмотрел теорию игры", "opts": ["А. Ф.Врубель В.", "С. С.Костюк", "В.М.Тепловэ", "П.М.Рубинштейн"], "a": 0}]}, {"id": "t_b30aa07956", "title": "Теория и методика обучения художественному труду", "file": "Теория и методика обучения художественному труду_test.xlsx", "accent": "#2563EB", "soft": "#EFF6FF", "count": 200, "skipped": 0, "questions": [{"id": "q_1_a0316d", "n": 1, "q": "Что является ведущей целью дисциплины «Теория и методика обучения художественному труду» в подготовке учителя начальных классов?", "opts": ["Подготовка учащихся к выполнению только письменных упражнений", "Освоение учителем техники академической живописи без педагогического применения", "Формирование готовности организовывать художественно-трудовую деятельность детей для их творческого, эстетического и практического развития", "Обучение детей исключительно профессиональным ремесленным операциям"], "a": 2}, {"id": "q_2_e55f99", "n": 2, "q": "Какой результат наиболее полно отражает развитие художественно-трудовой деятельности младшего школьника?", "opts": ["Ученик замышляет изделие, выбирает материалы, выполняет работу и оценивает результат", "Ученик безошибочно повторяет образец, не объясняя последовательность действий", "Ученик выполняет изделие только при постоянном пошаговом вмешательстве учителя", "Ученик запоминает названия инструментов без их применения"], "a": 0}, {"id": "q_3_169d22", "n": 3, "q": "Какое понимание художественного труда наиболее соответствует современному начальному образованию?", "opts": ["Единство художественного замысла, практического действия, освоения материалов и рефлексии", "Свободное рисование без учебных задач и обсуждения результата", "Обучение ручному труду, полностью отделенное от эстетического восприятия", "Механическое изготовление поделок ради заполнения урока"], "a": 0}, {"id": "q_4_e67b57", "n": 4, "q": "Какую роль играет художественный труд в целостном развитии младшего школьника?", "opts": ["Соединяет образное мышление, мелкую моторику, самостоятельность и эстетическое восприятие", "Заменяет все предметные области начальной школы", "Развивает только силу кисти и пальцев", "Формирует только навыки копирования готовых изделий"], "a": 0}, {"id": "q_5_260f6e", "n": 5, "q": "Что отличает художественно-трудовую задачу от простого повторения образца?", "opts": ["Обязательное использование дорогих материалов", "Необходимость осмыслить замысел и принять хотя бы часть самостоятельных решений", "Отсутствие критериев качества и безопасности", "Выполнение всех операций учителем вместо детей"], "a": 1}, {"id": "q_6_371881", "n": 6, "q": "Какой подход помогает ребенку осознанно выбирать способ выполнения изделия?", "opts": ["Выбор техники исключительно по цвету упаковки материала", "Назначение всем детям одного способа без обсуждения задачи", "Оценка способа только по скорости выполнения", "Сопоставление цели, свойств материала, доступных техник и условий работы"], "a": 3}, {"id": "q_7_c1ea54", "n": 7, "q": "Почему на уроке художественного труда важно обсуждать не только готовое изделие?", "opts": ["Оно заменяет демонстрацию безопасных приемов", "Оно нужно только для выставления отметки за аккуратность", "Обсуждение позволяет не планировать практическую часть урока", "Обсуждение помогает осмыслить замысел, ход работы, выбор решений и дальнейшие улучшения"], "a": 3}, {"id": "q_8_66d48e", "n": 8, "q": "Какой показатель свидетельствует о сформированности творческой самостоятельности ученика?", "opts": ["Ученик предлагает и обосновывает собственный вариант решения учебной задачи", "Ученик отказывается от выбора и ожидает готовую инструкцию", "Ученик точно повторяет решение соседа", "Ученик оценивает работу только по мнению учителя"], "a": 0}, {"id": "q_9_3a5257", "n": 9, "q": "Как следует соотносить художественную выразительность и функциональность изделия?", "opts": ["Оценивать изделие только по количеству использованных материалов", "Учитывать обе стороны в соответствии с назначением и замыслом изделия", "Считать назначение изделия несущественным", "Всегда ставить внешнее украшение выше назначения изделия"], "a": 1}, {"id": "q_10_72ec42", "n": 10, "q": "Какой принцип лежит в основе обучения художественному труду в начальной школе?", "opts": ["Доступность задания при постепенном усложнении способов и степени самостоятельности", "Преобладание объяснения над деятельностью детей", "Предъявление одинаково сложных операций первоклассникам и четвероклассникам", "Исключение повторения освоенных приемов"], "a": 0}, {"id": "q_11_b642dc", "n": 11, "q": "Какая последовательность наиболее логична при обучении новой практической операции?", "opts": ["Самостоятельная работа, затем знакомство с инструментом", "Показ приема, уточнение безопасных действий, пробное выполнение, самостоятельная работа", "Выбор украшений, затем обсуждение назначения изделия", "Оценивание готовых работ, затем постановка задачи"], "a": 1}, {"id": "q_12_996012", "n": 12, "q": "Зачем учитель демонстрирует технологический прием перед самостоятельной работой детей?", "opts": ["Чтобы сделать способ действия наглядным и предупредить типичные ошибки и опасные действия", "Чтобы ученики могли не думать о цели работы", "Чтобы ускорить оценивание готовых работ", "Чтобы заменить все самостоятельные упражнения"], "a": 0}, {"id": "q_13_7ce3a6", "n": 13, "q": "Что должен включать инструктаж по выполнению практической работы?", "opts": ["Только перечень материалов без объяснения их применения", "Только готовый образец изделия", "Цель, основные этапы, обращение с инструментами и критерии результата", "Только время сдачи готовой работы"], "a": 2}, {"id": "q_14_18a5e4", "n": 14, "q": "Как правильно строить объяснение, если детям предстоит незнакомая последовательность операций?", "opts": ["Сначала потребовать готовый результат, затем объяснить процесс", "Разделить ее на понятные шаги и показать связь каждого шага с общим замыслом", "Предложить детям самостоятельно догадаться о правилах безопасности", "Перечислить все действия быстрым темпом без показа"], "a": 1}, {"id": "q_15_132797", "n": 15, "q": "Как учитель может проверить понимание инструкции до начала самостоятельной работы?", "opts": ["Попросить учеников своими словами назвать порядок действий и правила безопасной работы", "Сразу раздать материалы и начать работу", "Проверить только правильность подписей в тетради", "Спросить, нравится ли им образец изделия"], "a": 0}, {"id": "q_16_04e455", "n": 16, "q": "Почему наглядный образец не должен автоматически становиться единственным допустимым решением?", "opts": ["Образец мешает детям увидеть назначение изделия", "Образец всегда снижает безопасность практической работы", "Единственный образец может ограничить вариативность замысла и творческий выбор детей", "Без образца дети не могут освоить ни одну операцию"], "a": 2}, {"id": "q_17_b4816d", "n": 17, "q": "Какой способ организации практической части урока поддерживает самостоятельность при соблюдении безопасности?", "opts": ["Запрет на любые индивидуальные решения", "Непрерывное выполнение учителем каждого действия за детей", "Краткие инструкции, доступные материалы, контрольные точки и своевременная помощь", "Полное отсутствие наблюдения со стороны учителя"], "a": 2}, {"id": "q_18_22f78d", "n": 18, "q": "Что целесообразно сделать учителю, если значительная часть класса затрудняется на одном этапе работы?", "opts": ["Завершить изделия за учеников", "Продолжить урок, не обращая внимания на затруднение", "Остановить работу при необходимости, повторно показать этап и дать адресную опору", "Снизить оценку всем ученикам за медленный темп"], "a": 2}, {"id": "q_19_f5ce44", "n": 19, "q": "Какое решение лучше помогает избежать очередей за инструментами?", "opts": ["Заранее подготовить рабочие места и организовать продуманную раздачу общих инструментов", "Сократить время выполнения без изменения организации", "Раздать все инструменты только самым быстрым ученикам", "Попросить детей самостоятельно брать инструменты из закрытого шкафа"], "a": 0}, {"id": "q_20_2c09e0", "n": 20, "q": "Как учитель должен завершать практическую работу на уроке?", "opts": ["Предусмотреть уборку места, обсуждение результата и краткую рефлексию процесса", "Закончить урок сразу после изготовления изделия", "Попросить детей оставить материалы на партах до следующего занятия", "Оценить только тех, кто закончил первым"], "a": 0}, {"id": "q_21_e1ad06", "n": 21, "q": "Какой признак указывает, что учебная цель урока сформулирована корректно?", "opts": ["Она перечисляет действия учителя, но не результаты учеников", "Она сформулирована как пожелание «провести интересный урок»", "Она описывает наблюдаемое действие или результат, которого должны достичь ученики", "Она состоит только из названия темы"], "a": 2}, {"id": "q_22_9da425", "n": 22, "q": "Какое планирование помогает связать замысел изделия с доступным временем урока?", "opts": ["Назначение одинакового времени всем операциям без учета их сложности", "Выбор изделия после того, как дети уже начали работу", "Выделение обязательных этапов и определение объема работы, посильного за урок", "Планирование только заключительной выставки"], "a": 2}, {"id": "q_23_778e0c", "n": 23, "q": "Что следует учитывать при выборе изделия для конкретного класса начальной школы?", "opts": ["Только количество этапов, чтобы их было как можно больше", "Возраст, освоенные умения, безопасность, время и доступность материалов", "Только личные предпочтения учителя", "Только декоративную привлекательность изделия"], "a": 1}, {"id": "q_24_15365d", "n": 24, "q": "Какова педагогическая функция проблемного вопроса перед практической работой?", "opts": ["Заменить практическую работу беседой", "Сообщить ученикам единственный ответ до начала обсуждения", "Проверить скорость чтения инструкции", "Побудить учеников осмыслить задачу и найти возможные способы ее решения"], "a": 3}, {"id": "q_25_7f64cd", "n": 25, "q": "Когда парная работа наиболее уместна на уроке художественного труда?", "opts": ["Когда инструменты нельзя безопасно использовать в парах", "Когда каждому ученику нужно индивидуально освоить прием без общения", "Когда один ученик должен выполнять всю работу за партнера", "Когда ученикам нужно совместно спланировать или выполнить согласованные части общего изделия"], "a": 3}, {"id": "q_26_af611c", "n": 26, "q": "Что является признаком эффективной групповой художественно-трудовой работы?", "opts": ["Все участники делают несвязанные изделия без общей цели", "Один участник выполняет работу, остальные ждут завершения", "Группа оценивается только по скорости самого быстрого ученика", "Роли распределены, вклад участников понятен, а общий результат требует сотрудничества"], "a": 3}, {"id": "q_27_d450d8", "n": 27, "q": "Как учителю адаптировать задание ученику, которому трудно выполнять точные мелкие операции?", "opts": ["Исключить ученика из практической работы", "Выполнить за ученика всю работу и не обсуждать ее", "Предложить доступный инструмент, увеличенные детали или альтернативный способ участия", "Дать то же задание без каких-либо опор и дополнительного времени"], "a": 2}, {"id": "q_28_096963", "n": 28, "q": "Какое решение соответствует дифференцированному обучению художественному труду?", "opts": ["Освободить сильных учеников от работы после раннего завершения", "Предложить задания разной степени сложности при общих целях и понятных критериях", "Давать всем одну сложную операцию независимо от подготовки", "Закрепить за каждым учеником неизменный уровень сложности на весь курс"], "a": 1}, {"id": "q_29_c0f452", "n": 29, "q": "Что помогает включить в совместный проект ученика с ограниченными двигательными возможностями?", "opts": ["Оставить ученика наблюдателем без возможности выбора", "Не менять задание и ожидать одинаковой скорости выполнения", "Подобрать безопасную роль и средства, позволяющие внести значимый вклад в общий результат", "Поручить ему только оценивать одноклассников"], "a": 2}, {"id": "q_30_445a2f", "n": 30, "q": "Какой прием поддерживает ученика, который быстро завершил основное задание?", "opts": ["Оставить ученика без дальнейшей задачи", "Предложить продумать улучшение, дополнительную функцию или альтернативный вариант изделия", "Попросить переделать работу за одноклассника", "Дать больше материала без дополнительной цели"], "a": 1}, {"id": "q_31_e3ed63", "n": 31, "q": "Как строить обратную связь, если в работе ученика есть удачное решение и конкретная трудность?", "opts": ["Сравнить работу с самой красивой работой класса", "Перечислить ошибки, не объясняя, как их исправить", "Назвать удачный аспект и предложить понятный следующий шаг для улучшения", "Сказать только «молодец» без пояснения"], "a": 2}, {"id": "q_32_aaa0f2", "n": 32, "q": "Какой вид оценивания помогает корректировать работу ученика во время ее выполнения?", "opts": ["Сравнение скорости работы учеников", "Формирующее оценивание по заранее понятным критериям", "Итоговое оценивание после завершения всей темы", "Взаимное выставление отметок без критериев"], "a": 1}, {"id": "q_33_a4777d", "n": 33, "q": "Для чего учитель использует критерии оценки художественно-трудового изделия?", "opts": ["Чтобы запретить ученикам выбирать собственные решения", "Чтобы заменить обратную связь выставлением балла", "Чтобы сравнить личные вкусы учителя и учеников", "Чтобы сделать требования понятными и оценить результат по существенным признакам"], "a": 3}, {"id": "q_34_53e023", "n": 34, "q": "Какой критерий позволяет оценить соответствие изделия первоначальной задаче?", "opts": ["Изделие выполняет предусмотренное назначение и отражает поставленный замысел", "Изделие похоже на работу самого быстрого ученика", "Изделие сделано в любимом цвете учителя", "Изделие содержит наибольшее количество деталей"], "a": 0}, {"id": "q_35_9bc8cd", "n": 35, "q": "Как оценивать творческое решение, сохраняя уважение к индивидуальности ребенка?", "opts": ["Оценивать творческую работу исключительно по аккуратности", "Оценивать обоснованность замысла и связь решений с задачей, а не совпадение со вкусом учителя", "Сравнивать оригинальность учеников между собой без критериев", "Считать правильным только повторение учительского образца"], "a": 1}, {"id": "q_36_4ec5df", "n": 36, "q": "Что делает самооценку ученика содержательной после практической работы?", "opts": ["Сравнение своей работы только с работой отличника", "Выбор отметки без аргументов", "Соотнесение собственной работы с критериями и объяснение выбранных решений", "Подсчет использованных материалов"], "a": 2}, {"id": "q_37_5ecb40", "n": 37, "q": "Как учителю организовать взаимооценивание изделий в начальном классе?", "opts": ["Попросить детей определить победителя по личной симпатии", "Предложить доброжелательные критерии и формулировки, ориентированные на работу и ее улучшение", "Разрешить свободно комментировать внешность и способности автора", "Запретить авторам объяснять замысел изделия"], "a": 1}, {"id": "q_38_84d566", "n": 38, "q": "Какой материал для портфолио помогает увидеть развитие художественно-трудовых умений?", "opts": ["Только итоговые отметки за четверть", "Фотографии этапов, эскизы, изделия и краткие рефлексивные комментарии ученика", "Список использованных инструментов без работ учеников", "Один общий снимок класса без индивидуальных материалов"], "a": 1}, {"id": "q_39_1db77a", "n": 39, "q": "Как следует реагировать на изделие, которое не удалось завершить в отведенное время?", "opts": ["Считать незавершенную работу автоматически неуспешной", "Завершить работу за ученика и оценить ее как его собственную", "Игнорировать промежуточные умения ученика", "Оценить освоенный процесс и помочь определить реалистичный следующий шаг"], "a": 3}, {"id": "q_40_6c765c", "n": 40, "q": "Для чего проводить выставку детских работ после тематического проекта?", "opts": ["Чтобы представить разные решения, поддержать авторство и организовать осмысленный отклик", "Чтобы заменить анализ учебных результатов украшением кабинета", "Чтобы определить, чей стиль должен быть образцом для всех", "Чтобы показать только работы учеников с высокой отметкой"], "a": 0}, {"id": "q_41_5f02f2", "n": 41, "q": "Какой способ оценивания лучше выявляет понимание учеником собственного процесса работы?", "opts": ["Попросить вспомнить цвет всех материалов на столе", "Попросить назвать замысел, выбранный прием и решение, которое ученик изменил по ходу работы", "Проверить, кто выполнил изделие раньше остальных", "Оценить работу без разговора с автором"], "a": 1}, {"id": "q_42_beb5c0", "n": 42, "q": "Что является корректным основанием для отметки в художественном труде?", "opts": ["Заранее объявленные критерии, связанные с целью и доступные ученику", "Послушание ученика независимо от учебного результата", "Сравнение качества изделия с покупным товаром", "Личное впечатление учителя, не объясненное ребенку"], "a": 0}, {"id": "q_43_2ebb49", "n": 43, "q": "Как формулировать замечание о неаккуратно соединенных деталях?", "opts": ["Сравнить ученика с тем, кто сделал аккуратнее", "Указать конкретное место и предложить способ проверить или укрепить соединение", "Объявить изделие плохим без объяснения", "Сказать «ты всегда работаешь небрежно»"], "a": 1}, {"id": "q_44_a4839c", "n": 44, "q": "Что означает композиционная целостность в детской художественной работе?", "opts": ["Элементы организованы так, чтобы восприниматься как связанное целое", "Все элементы имеют одинаковый размер и цвет", "Каждый элемент расположен только в центре листа", "На изделии использовано как можно больше деталей"], "a": 0}, {"id": "q_45_4d00b2", "n": 45, "q": "Какое значение имеет композиционный центр в изображении?", "opts": ["Он обязательно должен занимать весь лист", "Он всегда совпадает с геометрическим центром листа", "Он используется только в симметричных орнаментах", "Он помогает направить внимание зрителя на главный элемент"], "a": 3}, {"id": "q_46_f8e832", "n": 46, "q": "Какую роль играет контраст в композиции?", "opts": ["Он делает все элементы одинаково заметными", "Он требует использовать только черный и белый цвета", "Он помогает различать элементы и выделять смысловые акценты", "Он нужен исключительно для украшения рамки"], "a": 2}, {"id": "q_47_fdedd0", "n": 47, "q": "Как объяснить младшим школьникам различие теплых и холодных цветов?", "opts": ["Через обязательное заучивание номеров красок", "Через запрет смешивать краски разных групп", "Через восприятие цветовых ассоциаций и сравнение оттенков в практических заданиях", "Через правило, что любой яркий цвет является теплым"], "a": 2}, {"id": "q_48_8af0d6", "n": 48, "q": "Какой прием помогает ребенку получить более светлый оттенок краски?", "opts": ["Добавить черную краску", "Смешать краску с сухим песком", "Нанести поверх цвета клей", "Добавить небольшое количество белой краски или воды в зависимости от используемой техники"], "a": 3}, {"id": "q_49_fc4f42", "n": 49, "q": "Почему важно показать ученикам, как подготовить краски и кисть к работе?", "opts": ["Это позволяет использовать кисть для любых материалов без ограничений", "Это помогает получать ожидаемый результат и бережно обращаться с материалами", "Это делает освоение композиции ненужным", "Это заменяет обсуждение художественного замысла"], "a": 1}, {"id": "q_50_d93211", "n": 50, "q": "Какое действие помогает сохранить форму и выразительность линии в графической работе?", "opts": ["Осознанно выбирать нажим, направление и характер движения инструмента", "Нажимать на инструмент максимально сильно при каждом штрихе", "Закрашивать каждую линию толстым слоем краски", "Пользоваться только линейкой независимо от замысла"], "a": 0}, {"id": "q_51_2b2727", "n": 51, "q": "Какой признак отличает фактуру поверхности в художественной композиции?", "opts": ["Количество сюжетных персонажей в изображении", "Порядок раздачи инструментов", "Особый зрительный или осязательный характер поверхности материала", "Расстояние между партами в классе"], "a": 2}, {"id": "q_52_3ad8d1", "n": 52, "q": "Для чего в начальном художественном образовании изучают форму и силуэт?", "opts": ["Чтобы заменить наблюдение предмета заучиванием терминов", "Чтобы ограничить творчество геометрическими фигурами", "Чтобы все изображения состояли только из контуров", "Чтобы ученик мог замечать и создавать выразительные очертания предметов"], "a": 3}, {"id": "q_53_43cfd9", "n": 53, "q": "Какой прием помогает детям различать масштаб элементов в композиции?", "opts": ["Случайно расположить детали на листе", "Сделать все элементы одинаковыми до начала работы", "Изменять только цвет, не обращая внимания на размеры", "Сравнить размеры элементов и обсудить, какую роль каждый из них выполняет"], "a": 3}, {"id": "q_54_163e4a", "n": 54, "q": "Что развивает наблюдательный рисунок с натуры у младших школьников?", "opts": ["Умение быстро заполнять лист одинаковыми символами", "Умение замечать форму, пропорции и характерные признаки предмета", "Только способность правильно подписывать рисунки", "Навык копировать чужой рисунок по памяти"], "a": 1}, {"id": "q_55_26f348", "n": 55, "q": "Какова дидактическая ценность эскиза перед изготовлением изделия?", "opts": ["Он позволяет предварительно обдумать форму, расположение частей и материалы", "Он нужен только для выставления отдельной отметки", "Он гарантирует, что изделие не потребует практических действий", "Он заменяет изучение свойств выбранного материала"], "a": 0}, {"id": "q_56_74afcf", "n": 56, "q": "Как выбрать цветовую гамму для изделия, если нужно подчеркнуть его назначение?", "opts": ["Использовать только те краски, которые остались после урока", "Копировать цветовую гамму соседнего ученика", "Учитывать замысел, выразительность сочетаний и особенности использования изделия", "Выбирать любые цвета без связи с идеей и функцией"], "a": 2}, {"id": "q_57_aa5015", "n": 57, "q": "Какой тип графики строится преимущественно на линии, пятне и контрасте светлого и темного?", "opts": ["Скульптура", "Лепка", "Аппликация из ткани", "Графика"], "a": 3}, {"id": "q_58_cb10b0", "n": 58, "q": "Что ученик осваивает при создании изображения в технике аппликации?", "opts": ["Технологию печати текста на принтере", "Только линейную перспективу в пространстве", "Литье металла в форму", "Композицию из вырезанных или подготовленных форм, размещенных на основе"], "a": 3}, {"id": "q_59_69959b", "n": 59, "q": "Какую образовательную задачу решает знакомство детей с декоративно-прикладным искусством?", "opts": ["Приучает считать украшение единственной целью изделия", "Заменяет изучение любого современного искусства", "Формирует только навык раскрашивания готового контура", "Помогает понимать связь художественного образа, материала, традиции и назначения вещи"], "a": 3}, {"id": "q_60_6f3d26", "n": 60, "q": "Что важно учитывать при знакомстве младших школьников с орнаментом?", "opts": ["Только количество цветов в узоре", "Обязательное использование сложных профессиональных терминов", "Только точное копирование контура без обсуждения структуры", "Ритм, повтор, чередование элементов, цвет и культурный контекст узора"], "a": 3}, {"id": "q_61_93ced1", "n": 61, "q": "Как корректно обсуждать традиционные орнаментальные мотивы с детьми?", "opts": ["Запрещать детям создавать собственные вариации мотивов", "Приписывать всем узорам одинаковое значение без проверки", "Показывать орнамент только как случайное украшение", "Связывать наблюдение формы и ритма с уважительным рассказом о культурной традиции"], "a": 3}, {"id": "q_62_b09791", "n": 62, "q": "Какой принцип помогает избежать поверхностного использования элементов национальной культуры в детском проекте?", "opts": ["Объяснять происхождение и контекст мотива, если они известны, и не приписывать ему неподтвержденный смысл", "Заменять обсуждение традиции копированием орнамента", "Использовать любой знак без обсуждения его происхождения", "Утверждать, что все мотивы имеют одно и то же значение"], "a": 0}, {"id": "q_63_2d1c63", "n": 63, "q": "Какую роль может выполнять народное ремесло в уроке художественного труда?", "opts": ["Быть источником для изучения материалов, приемов, художественных решений и культурного наследия", "Служить только поводом для соревнования в скорости", "Изучаться без связи с жизнью и опытом детей", "Заменять любую практическую деятельность просмотром иллюстраций"], "a": 0}, {"id": "q_64_2d609b", "n": 64, "q": "Почему при копировании традиционного узора важно обсуждать вариативность его применения?", "opts": ["Это позволяет не рассматривать особенности самого узора", "Это показывает связь устойчивых мотивов с авторским выбором и новым контекстом", "Это означает, что исторические мотивы не имеют ценности", "Это запрещает детям изучать исходные образцы"], "a": 1}, {"id": "q_65_256511", "n": 65, "q": "Какой вопрос способствует осмысленному восприятию произведения декоративного искусства?", "opts": ["Как материал, форма и орнамент помогают вещи выполнять назначение и создавать образ?", "Какой ученик первым назвал цвет изделия?", "Как быстро можно повторить узор, не рассматривая его устройство?", "Сколько минут потребовалось, чтобы посмотреть на предмет?"], "a": 0}, {"id": "q_66_d71121", "n": 66, "q": "Как учитель может связать художественный труд с культурным многообразием класса?", "opts": ["Представлять разные традиции уважительно и давать детям возможность делиться личным опытом по желанию", "Требовать от каждого ученика представлять одну и ту же традицию", "Избегать любых разговоров о культурной принадлежности искусства", "Считать знакомыми только те художественные традиции, которые известны учителю"], "a": 0}, {"id": "q_67_664a98", "n": 67, "q": "Что является главным при изготовлении стилизованного декоративного изделия по мотивам культурной традиции?", "opts": ["Подмена изучения источника свободным вымыслом учителя", "Точное воспроизведение всех деталей независимо от возраста детей", "Механическое смешение случайных символов", "Осмысленное преобразование выбранных особенностей с корректным отношением к источнику"], "a": 3}, {"id": "q_68_e04004", "n": 68, "q": "Как следует знакомить младших школьников с художественными ремеслами региона?", "opts": ["Предлагать детям самостоятельно устанавливать исторические факты без источников", "Показывать только современные фабричные товары", "Ограничиться перечнем названий без примеров", "Использовать доступные образцы и объяснять связь местных материалов, приемов и культурной жизни"], "a": 3}, {"id": "q_69_bf934e", "n": 69, "q": "Какой подход превращает рассматривание изделия народного искусства в учебную деятельность?", "opts": ["Переписывание определения из учебника без обращения к предмету", "Сравнение формы, материала, декора и назначения с обоснованием наблюдений", "Просмотр изображения без вопросов и обсуждения", "Соревнование, кто быстрее назовет больше цветов"], "a": 1}, {"id": "q_70_0a71d6", "n": 70, "q": "Какова важная задача педагога при работе с культурным наследием в начальной школе?", "opts": ["Сводить все культурное наследие к украшению поделок", "Развивать уважительное, внимательное и критическое отношение к художественным источникам", "Отказываться от проверки достоверности сведений", "Навязывать ученикам единственную оценку художественного явления"], "a": 1}, {"id": "q_71_e650d6", "n": 71, "q": "Что дает сравнение двух орнаментов разных традиций на уроке?", "opts": ["Возможность заметить общие художественные приемы и своеобразие каждого образца", "Только упражнение на запоминание названий цветов", "Возможность определить, какая культура художественно превосходит другую", "Доказательство, что все орнаменты одинаковы"], "a": 0}, {"id": "q_72_8149e9", "n": 72, "q": "Какой материал удобен для освоения сгиба, надреза и плоскостного конструирования в начальной школе?", "opts": ["Литой металл", "Стекло", "Керамический черепок", "Бумага и тонкий картон"], "a": 3}, {"id": "q_73_4f1af2", "n": 73, "q": "Какое свойство картона важно учитывать при изготовлении устойчивой объемной конструкции?", "opts": ["Возможность использовать картон как пищевой продукт", "Толщину и жесткость материала, влияющие на сгибы и прочность соединений", "Только название цвета картона", "Способность материала растворяться в воде"], "a": 1}, {"id": "q_74_73c911", "n": 74, "q": "Как обеспечить прочность бумажного соединения в поделке?", "opts": ["Увеличить количество деталей без укрепления стыков", "Сразу тянуть детали после соединения", "Подобрать подходящий способ склеивания и дать соединению высохнуть под нужным давлением", "Нанести клей только на внешний край после сборки"], "a": 2}, {"id": "q_75_281da6", "n": 75, "q": "Что следует учитывать при выборе клея для бумажной работы младших школьников?", "opts": ["Только яркость упаковки", "Наличие у клея сильного запаха", "Назначение клея, безопасность, рекомендации изготовителя и возраст детей", "Возможность использовать клей для любых материалов без проверки"], "a": 2}, {"id": "q_76_d66cfa", "n": 76, "q": "Какой прием помогает аккуратно вырезать деталь из бумаги?", "opts": ["Резать в направлении на себя, удерживая бумагу у лезвий", "Сжимать ножницы одной рукой и одновременно передавать их другой", "Поворачивать бумагу по линии контура и держать ножницы безопасным способом", "Вырезать деталь без разметки независимо от сложности формы"], "a": 2}, {"id": "q_77_e9565a", "n": 77, "q": "Как организовать рабочее место для аппликации?", "opts": ["Оставить ножницы раскрытыми на проходе", "Смешать детали разных учеников в одну стопку", "Подготовить основу, детали, клей и салфетку так, чтобы они не мешали безопасной работе", "Разместить все инструменты у края парты"], "a": 2}, {"id": "q_78_f86367", "n": 78, "q": "Какой методический прием помогает рационально использовать обрезки бумаги?", "opts": ["Использовать только целые листы для каждой детали", "Собирать отходы на краю парты без сортировки", "Выбрасывать обрезки до окончания работы", "Предложить заранее спланировать раскладку деталей и сохранить пригодные остатки"], "a": 3}, {"id": "q_79_9ae7d7", "n": 79, "q": "Что важно объяснить детям при создании объемной бумажной модели?", "opts": ["Что можно клеить любые части до проверки конструкции", "Что устойчивость зависит только от яркости бумаги", "Как форма, сгибы, опоры и соединения помогают конструкции сохранять устойчивость", "Что объемная модель не требует планирования"], "a": 2}, {"id": "q_80_cfeaf6", "n": 80, "q": "Как выбрать бумагу для акварельной работы?", "opts": ["Учитывать плотность и способность бумаги выдерживать влагу", "Выбирать самый тонкий лист независимо от техники", "Использовать бумагу, покрытую клеем, без проверки", "Ориентироваться только на размер упаковки"], "a": 0}, {"id": "q_81_11f2b4", "n": 81, "q": "Какое действие помогает детям исследовать свойства разных видов бумаги?", "opts": ["Сравнивать только стоимость листов", "Сразу расходовать все материалы на одно изделие", "Оценивать бумагу только по названию производителя", "Сравнить сгибание, прочность, прозрачность и впитывание на небольших безопасных пробах"], "a": 3}, {"id": "q_82_e2bba5", "n": 82, "q": "Какова цель предварительной разметки при работе с картоном?", "opts": ["Скрыть ошибки, не меняя конструкцию", "Заменить все измерения случайными линиями", "Повысить точность деталей и помочь спланировать место сгибов и соединений", "Усложнить изготовление без связи с результатом"], "a": 2}, {"id": "q_83_ad6959", "n": 83, "q": "Что помогает безопасно использовать канцелярский нож на занятии начальной школы?", "opts": ["Нож передают острием вперед, чтобы его было удобнее взять", "Учитель определяет допустимость его применения, демонстрирует правила и контролирует работу согласно возрасту и условиям", "Нож используют на весу без подложки", "Каждый ученик свободно использует его без инструктажа"], "a": 1}, {"id": "q_84_636738", "n": 84, "q": "Как организовать хранение ножниц между этапами работы?", "opts": ["В руках ученика во время объяснения", "Раскрытыми на краю парты", "В общей коробке острием вверх", "Закрытыми, в отведенном месте, не направляя острые концы на людей"], "a": 3}, {"id": "q_85_4ca8fc", "n": 85, "q": "Почему полезно сначала сделать пробный сгиб на ненужном фрагменте картона?", "opts": ["Это помогает выбрать оценку до выполнения работы", "Это позволяет проверить поведение материала и уточнить прием до изготовления основной детали", "Это гарантирует, что картон не понадобится для изделия", "Это заменяет планирование конструкции"], "a": 1}, {"id": "q_86_9bfc3a", "n": 86, "q": "Какой материал пригоден для лепки учебных изделий в начальной школе при соблюдении возрастных требований?", "opts": ["Материал неизвестного состава, найденный на улице", "Бытовая строительная смесь без инструкции", "Случайное вещество из технической мастерской", "Специальная пластичная масса, предназначенная для детского творчества"], "a": 3}, {"id": "q_87_70c0b9", "n": 87, "q": "Что важно учитывать при демонстрации приема лепки?", "opts": ["Положение рук, последовательность формообразования и бережное отношение к материалу", "Требование получить у всех детей одинаковое изделие", "Запрет на наблюдение за свойствами материала", "Только скорость движений учителя"], "a": 0}, {"id": "q_88_d3d0b3", "n": 88, "q": "Какой прием помогает соединить детали из пластичного материала?", "opts": ["Сильно растянуть детали в разные стороны", "Покрыть соединение сухой бумагой", "Слегка подготовить поверхности соединения и надежно прижать их подходящим способом", "Положить детали рядом без контакта"], "a": 2}, {"id": "q_89_7cac4e", "n": 89, "q": "Почему перед лепкой полезно обсудить основные формы будущего изделия?", "opts": ["Это позволяет не учитывать свойства материала", "Это нужно только для украшения рабочего места", "Это лишает ученика возможности менять план", "Это помогает соотнести общий замысел с частями и последовательностью их изготовления"], "a": 3}, {"id": "q_90_54176e", "n": 90, "q": "Как учителю организовать уборку после работы с пластичным материалом?", "opts": ["Оставить материал открытым на партах", "Собрать остатки, очистить инструменты и поверхность способом, безопасным для материала и класса", "Смыть любые остатки в раковину без учета правил кабинета", "Смешать отходы с материалами для будущего урока"], "a": 1}, {"id": "q_91_c2f23f", "n": 91, "q": "Какой способ безопасен при использовании природного материала в детском изделии?", "opts": ["Использовать острые или поврежденные части без обработки", "Использовать чистый, подготовленный материал, проверенный учителем на пригодность и безопасность", "Пробовать природный материал на вкус для определения его качества", "Брать материал неизвестного происхождения и сразу давать детям"], "a": 1}, {"id": "q_92_75293f", "n": 92, "q": "Что является педагогически оправданным при сборе природных материалов?", "opts": ["Собирать любые растения независимо от их состояния", "Оставлять весь собранный материал в классе без сортировки", "Ломать ветви с живых деревьев ради одинаковых деталей", "Учитывать бережное отношение к природе и не повреждать живые растения и места обитания"], "a": 3}, {"id": "q_93_f0952d", "n": 93, "q": "Как выбрать природные материалы для коллективной композиции?", "opts": ["Использовать все найденное независимо от состояния", "Собирать как можно больше материалов без плана", "Определить задачу, свойства, размеры и безопасный способ крепления элементов", "Выбрать только самые тяжелые предметы"], "a": 2}, {"id": "q_94_5f7a8c", "n": 94, "q": "Что следует сделать перед тем, как дети будут использовать семена или мелкие природные детали?", "opts": ["Попросить детей сортировать материал во время еды", "Раздать мелкие элементы без инструктажа любому классу", "Оценить риск проглатывания и подобрать форму работы с учетом возраста и надзора", "Положить детали у края парты"], "a": 2}, {"id": "q_95_c88bef", "n": 95, "q": "Какой навык формируется при конструировании из вторичных материалов?", "opts": ["Умение скрывать происхождение использованных предметов", "Умение оценивать свойства доступных материалов и превращать их в функциональное решение", "Умение избегать планирования проекта", "Умение считать отходы единственным художественным материалом"], "a": 1}, {"id": "q_96_efa8d7", "n": 96, "q": "Как корректно использовать вторсырье в учебном проекте?", "opts": ["Предварительно очистить, проверить безопасность и обсудить повторное использование материалов", "Обязательно сжигать остатки после урока", "Использовать любые загрязненные упаковки без обработки", "Собирать острые предметы для художественного эффекта"], "a": 0}, {"id": "q_97_cd0169", "n": 97, "q": "Что помогает сделать изделие из вторичных материалов устойчивым?", "opts": ["Проверка конструкции, основания и соединений с учетом свойств каждого материала", "Использование только клея независимо от поверхности", "Нанесение краски на все соединения до сборки", "Увеличение числа декоративных деталей"], "a": 0}, {"id": "q_98_21a015", "n": 98, "q": "Какова роль деталей в объемной композиции из природных материалов?", "opts": ["Они всегда должны быть одинаковыми по размеру", "Они помогают построить образ и должны быть соотнесены с общей композицией", "Они нужны только для заполнения свободного места", "Их размещают без учета устойчивости и замысла"], "a": 1}, {"id": "q_99_20843e", "n": 99, "q": "Что должен сделать учитель, если предложенный природный материал вызывает аллергию у ученика?", "opts": ["Предложить ученику продолжить работу в перчатках без учета рекомендаций", "Исключить контакт с ним и предложить безопасный альтернативный материал или роль", "Оставить решение вопроса детям", "Попросить остальных скрыть материал от ученика"], "a": 1}, {"id": "q_100_219026", "n": 100, "q": "Какой способ крепления природных элементов следует выбирать для младшего школьника?", "opts": ["Острые проволоки без защитных концов", "Сложные химические составы без инструкции", "Подходящий по размеру и свойствам материала, безопасный для возраста и контролируемый учителем", "Самый горячий и быстрый независимо от возрастных ограничений"], "a": 2}, {"id": "q_101_a8306b", "n": 101, "q": "Какую пользу дает сравнение материалов до начала конструирования?", "opts": ["Ученик может отказаться от первоначальной идеи без объяснения", "Ученик учится делать обоснованный выбор по прочности, гибкости, форме и назначению", "Ученик запоминает только название упаковки", "Ученик перестает учитывать технику безопасности"], "a": 1}, {"id": "q_102_432444", "n": 102, "q": "Что является основой проектной деятельности на уроке художественного труда?", "opts": ["Свободное изготовление поделки без цели и адресата", "Выполнение набора несвязанных упражнений", "Решение значимой задачи через замысел, планирование, создание продукта и оценку результата", "Копирование изделия учителя без обсуждения"], "a": 2}, {"id": "q_103_ead5e7", "n": 103, "q": "Какая последовательность отражает полный цикл ученического проекта?", "opts": ["Сбор материалов, копирование, соревнование, окончание урока", "Проблема или потребность, замысел, план, выполнение, представление и рефлексия", "Выставка, оценка, выбор проблемы, изготовление, планирование", "Выбор материалов, уборка, выдача отметок, формулировка цели"], "a": 1}, {"id": "q_104_1f5a05", "n": 104, "q": "Как сформулировать тему проектного задания для младших школьников?", "opts": ["Как готовую инструкцию, исключающую выбор и планирование", "Как вопрос, на который достаточно ответить одним термином", "Как перечень материалов без результата", "Как задачу с понятной целью и возможностью нескольких обоснованных решений"], "a": 3}, {"id": "q_105_3b937d", "n": 105, "q": "Что помогает учащимся определить адресата будущего изделия?", "opts": ["Обсуждение того, кому и для чего продукт будет предназначен", "Оценивание изделия до его создания", "Копирование проекта старшего класса", "Выбор самого яркого материала"], "a": 0}, {"id": "q_106_ea4d98", "n": 106, "q": "Какую роль выполняет эскиз в проектной работе младшего школьника?", "opts": ["Нужен только для демонстрации красивого почерка", "Является доказательством, что идея не может изменяться", "Фиксирует первоначальную идею и помогает обсуждать форму и детали до изготовления", "Заменяет подбор материала и технику безопасности"], "a": 2}, {"id": "q_107_26095d", "n": 107, "q": "Как учителю поддержать планирование ученического проекта?", "opts": ["Требовать детальный профессиональный чертеж от каждого первоклассника", "Предложить последовательность шагов и побуждать детей самостоятельно уточнять решения", "Заранее выполнить всю работу и попросить детей подписать ее", "Ограничиться выдачей материалов без обсуждения задачи"], "a": 1}, {"id": "q_108_1a5fcc", "n": 108, "q": "Что отличает исследовательский этап художественно-трудового проекта?", "opts": ["Переписывание списка инструментов", "Наблюдение, сравнение материалов или образцов, получение информации для обоснования замысла", "Оформление готового изделия без изучения задачи", "Выбор победителя конкурса до начала работы"], "a": 1}, {"id": "q_109_b5997c", "n": 109, "q": "Как распределить роли в групповом проекте начального класса?", "opts": ["Согласовать посильные роли, связанные общим продуктом, и предусмотреть вклад каждого участника", "Поручить роли только детям с лучшими отметками", "Дать всем одинаковое действие, даже если оно не нужно проекту", "Отдать все творческие решения одному ученику"], "a": 0}, {"id": "q_110_98fbe4", "n": 110, "q": "Какая формулировка лучше подходит для рефлексии после проекта?", "opts": ["Кто в группе работал хуже всех?", "Как быстрее закончить следующий урок?", "Кто использовал больше всего деталей?", "Какое решение помогло нам достичь цели и что мы изменили бы в следующий раз?"], "a": 3}, {"id": "q_111_a55158", "n": 111, "q": "Что помогает оценить коллективный проект справедливо?", "opts": ["Учитывать только мнение самого громкого участника", "Оценивать проект исключительно по количеству материалов", "Рассматривать качество общего продукта, процесс сотрудничества и индивидуальный вклад", "Ставить всем участникам отметку только по работе лидера"], "a": 2}, {"id": "q_112_c00b12", "n": 112, "q": "Как использовать ошибки в ходе проектирования?", "opts": ["Скрывать трудности от учителя и группы", "Считать ошибку доказательством неспособности ученика", "Рассматривать их как основание проверить гипотезу и скорректировать план", "Запрещать любые изменения первоначального эскиза"], "a": 2}, {"id": "q_113_01677f", "n": 113, "q": "Какую роль играет макет при создании изделия?", "opts": ["Гарантирует отсутствие любых проблем при изготовлении", "Является только украшением окончательной выставки", "Позволяет заранее проверить форму, размеры или принцип действия упрощенного решения", "Заменяет оценивание готового продукта"], "a": 2}, {"id": "q_114_d57bab", "n": 114, "q": "Как определить реалистичность проектной задачи для начального класса?", "opts": ["Предлагать только изделия, которые невозможно изменить", "Планировать проект без учета расписания и ресурсов", "Выбирать задачу по максимальному числу трудных операций", "Соотнести объем работы, материалы, время, самостоятельность и требования безопасности с возможностями детей"], "a": 3}, {"id": "q_115_d8a370", "n": 115, "q": "Что развивает представление готового проекта одноклассникам?", "opts": ["Умение объяснять замысел, решения и результат доступным языком", "Умение скрывать этапы и трудности работы", "Привычку оценивать проект по внешней яркости", "Навык читать инструкции быстрее других"], "a": 0}, {"id": "q_116_024521", "n": 116, "q": "Какой вопрос помогает понять функциональность спроектированного изделия?", "opts": ["Сколько цветов можно добавить к изделию?", "Кто первым закончил изготовление?", "Какое название звучит наиболее необычно?", "Как пользователь будет применять изделие и выполняет ли оно эту задачу?"], "a": 3}, {"id": "q_117_f684cb", "n": 117, "q": "Почему проектная задача должна допускать выбор?", "opts": ["Выбор исключает необходимость осваивать технику", "Выбор делает критерии оценки ненужными", "Выбор позволяет ученикам принимать решения и применять знания в меняющейся ситуации", "Выбор позволяет отказаться от цели проекта"], "a": 2}, {"id": "q_118_ba6d0c", "n": 118, "q": "Как связать урок художественного труда с литературным чтением?", "opts": ["Оценивать только скорость чтения вслух", "Заменить чтение текста изготовлением случайной поделки", "Создать визуальный образ или предмет по мотивам текста, обосновав выбранные детали", "Попросить учеников переписать весь рассказ на изделие"], "a": 2}, {"id": "q_119_dd68b4", "n": 119, "q": "Какая межпредметная связь возникает при создании изделия с измерениями?", "opts": ["Связь с физической культурой через подсчет шагов до парты", "Связь с математикой через величины, форму, симметрию и пространственные отношения", "Связь только с правописанием названий материалов", "Связь с музыкой через запоминание названий инструментов"], "a": 1}, {"id": "q_120_f869df", "n": 120, "q": "Как связать художественный труд с естествознанием при проекте о растениях?", "opts": ["Заменить изучение природы раскрашиванием готового шаблона", "Использовать вымышленные сведения вместо наблюдений", "Собирать растения без наблюдения и обсуждения", "Изучить форму и особенности растений, затем использовать наблюдения в художественном замысле"], "a": 3}, {"id": "q_121_cbc1a3", "n": 121, "q": "Какой математический смысл можно раскрыть при создании орнаментальной полосы?", "opts": ["Только запоминание таблицы умножения", "Только решение примеров на сложение", "Только чтение календаря", "Повтор, чередование, симметрию и закономерность расположения элементов"], "a": 3}, {"id": "q_122_9e814a", "n": 122, "q": "Как интегрировать художественный труд и развитие речи?", "opts": ["Заменить художественную работу пересказом текста", "Предложить ученику описать замысел, последовательность действий и особенности готового изделия", "Использовать разговор только для исправления почерка", "Попросить молча выполнить работу по образцу"], "a": 1}, {"id": "q_123_58003e", "n": 123, "q": "Какой цифровой ресурс может поддержать художественный проект начального класса?", "opts": ["Игровой ресурс, не связанный с учебной задачей", "Любое приложение, требующее регистрации детей без необходимости", "Простая программа для эскизирования или документирования этапов при педагогическом руководстве", "Случайный сайт без проверки содержания и рекламы"], "a": 2}, {"id": "q_124_2b70ff", "n": 124, "q": "Как использовать фотографирование этапов проекта в учебных целях?", "opts": ["Оценивать детей только по качеству фотографии", "Заменить практическое действие просмотром снимков", "Фотографировать учеников без учета правил и цели", "Фиксировать ход работы для последующего анализа решений и развития проекта"], "a": 3}, {"id": "q_125_e53b6c", "n": 125, "q": "Что следует учитывать при использовании цифрового изображения как образца?", "opts": ["Возможность скачать изображение без проверки", "Наличие ярких цветов независимо от содержания", "Только размер файла", "Авторство, уместность, качество источника и возможность корректного использования"], "a": 3}, {"id": "q_126_2e4907", "n": 126, "q": "Как художественный труд может развивать экологическую грамотность?", "opts": ["Через осознанный выбор материалов, сокращение отходов и обсуждение повторного использования", "Через создание изделий без уборки и сортировки остатков", "Через запрет обсуждать происхождение материалов", "Через использование максимального количества одноразовых материалов"], "a": 0}, {"id": "q_127_81f70c", "n": 127, "q": "Что дает связь художественного труда с технологическим обучением?", "opts": ["Сведение урока к работе с устройствами без художественной задачи", "Изучение терминов без изготовления и проверки изделий", "Понимание взаимосвязи замысла, материала, конструкции, способа изготовления и результата", "Отказ от практического проектирования"], "a": 2}, {"id": "q_128_553b6a", "n": 128, "q": "Какой пример связи искусства и математики полезен в начальной школе?", "opts": ["Запись таблицы сложения на обратной стороне рисунка", "Подсчет страниц альбома без связи с заданием", "Измерение длины урока секундомером без обсуждения результата", "Создание композиции из геометрических форм с обсуждением их свойств и расположения"], "a": 3}, {"id": "q_129_e73c8d", "n": 129, "q": "Как использовать музыку для развития художественного замысла?", "opts": ["Считать музыкальное сопровождение заменой учебной цели", "Оценивать изделия только по громкости музыки", "Попросить детей слушать музыку вместо выполнения задания", "Предложить детям исследовать настроение и выразить его цветом, линией или формой"], "a": 3}, {"id": "q_130_bb7c88", "n": 130, "q": "Как интегрировать художественный труд с социально значимой задачей класса?", "opts": ["Изготовить случайное изделие без обсуждения пользователей", "Попросить детей соревноваться за количество украшений", "Оценивать проект только по затратам", "Создать полезный продукт для конкретной потребности, обсуждая адресата и ответственность группы"], "a": 3}, {"id": "q_131_c68a08", "n": 131, "q": "Какой принцип уместен при использовании искусственного интеллекта в учебном художественном проекте?", "opts": ["Считать автоматически созданное изображение всегда достоверным источником", "Запрещать обсуждать, как создавался цифровой образ", "Передавать системе все решения и приписывать ее результат ученику", "Использовать его как ограниченный инструмент идеи или обратной связи, сохраняя авторство и критическую проверку ученика"], "a": 3}, {"id": "q_132_e01faa", "n": 132, "q": "Как организовать обсуждение авторского права в доступной форме для младших школьников?", "opts": ["Сказать, что любое изображение в сети свободно для присвоения", "Запретить детям создавать собственные изображения", "Требовать от первоклассников юридических заключений", "Объяснить, что чужую работу нужно называть источником и нельзя выдавать за собственную"], "a": 3}, {"id": "q_133_5c85ba", "n": 133, "q": "Какое действие учителя обеспечивает включение всех детей в художественный проект?", "opts": ["Оценивать только детей с высокой скоростью выполнения", "Предусмотреть разнообразные способы участия, доступные материалы и уважительное взаимодействие", "Распределить творческие задачи исключительно по уровню отметок", "Предложить один способ работы и исключить тех, кому он недоступен"], "a": 1}, {"id": "q_134_134fa8", "n": 134, "q": "Что следует сделать учителю перед началом урока с режущими инструментами?", "opts": ["Проверить инструменты, подготовить рабочие места и напомнить правила безопасного использования", "Проверить безопасность после окончания занятия", "Разложить инструменты острием к краю парты", "Попросить детей самостоятельно оценить состояние каждого инструмента без контроля"], "a": 0}, {"id": "q_135_e1ac29", "n": 135, "q": "Как ученику следует передавать ножницы однокласснику?", "opts": ["Броском на соседнюю парту", "Раскрытыми, острием вперед", "За одно кольцо с направлением лезвий вверх", "Закрытыми, кольцами вперед, удерживая за сомкнутые лезвия"], "a": 3}, {"id": "q_136_ebf3f3", "n": 136, "q": "Как учителю действовать при травме ученика во время практической работы?", "opts": ["Поручить другим детям самостоятельно лечить повреждение", "Скрыть происшествие, если травма кажется небольшой", "Немедленно остановить работу, обеспечить первую помощь по установленному порядку и сообщить ответственным лицам", "Попросить ученика закончить изделие и обратиться позже"], "a": 2}, {"id": "q_137_742a8f", "n": 137, "q": "Какая организация рабочего места снижает риск несчастного случая?", "opts": ["Инструменты расположены устойчиво и доступны только в нужный момент работы", "Все отходы сразу складываются возле режущих инструментов", "Материалы перекрывают свободное пространство для рук", "Инструменты лежат на краю стола рядом с проходом"], "a": 0}, {"id": "q_138_6e9673", "n": 138, "q": "Что важно при использовании горячего клея или термоинструмента в начальном классе?", "opts": ["Разрешить самостоятельную работу без контроля, если дети внимательны", "Оставлять включенное устройство без наблюдения", "Оценить возрастную допустимость, соблюдать инструкции и определить, выполняет ли операцию только взрослый", "Использовать термоинструмент рядом с водой"], "a": 2}, {"id": "q_139_ec7a30", "n": 139, "q": "Какое правило особенно важно при работе с красками и клеями?", "opts": ["Смешивать любые вещества для получения новых свойств", "Следовать маркировке и инструкции, не пробовать материалы на вкус и избегать контакта с глазами", "Оставлять крышки открытыми и не мыть руки после работы", "Использовать материалы без этикеток"], "a": 1}, {"id": "q_140_77504a", "n": 140, "q": "Как безопасно организовать движение детей во время раздачи материалов?", "opts": ["Передавать материалы через класс метанием", "Разрешить всем одновременно подходить к одному столу", "Установить понятный порядок получения материалов без толчков и пересечения с рабочими инструментами", "Разложить материалы в проходе между партами"], "a": 2}, {"id": "q_141_2749b3", "n": 141, "q": "Что необходимо учитывать при проветривании кабинета после художественной работы?", "opts": ["Необходимость держать двери и окна закрытыми при любых материалах", "Только желание отдельных учеников открывать окна", "Только температуру на улице", "Особенности используемых материалов, условия помещения и школьные правила безопасности"], "a": 3}, {"id": "q_142_2e006a", "n": 142, "q": "Как обращаться с отходами после работы с материалами?", "opts": ["Смешать острые и чистые материалы в одной открытой емкости", "Собрать их, при необходимости рассортировать и утилизировать по правилам учреждения", "Смыть все остатки в раковину", "Оставить отходы на полу, чтобы убрать позже"], "a": 1}, {"id": "q_143_96c72c", "n": 143, "q": "Почему учителю важно заранее проверить материалы на возможные аллергические реакции?", "opts": ["Это помогает предупредить контакт с аллергеном и предусмотреть безопасную альтернативу", "Это заменяет надзор за детьми", "Это позволяет исключить всех учеников с особенностями здоровья из занятия", "Это нужно только для оценки цвета материала"], "a": 0}, {"id": "q_144_aa73be", "n": 144, "q": "Как учитель должен обращаться с инструментом, которым в данный момент не пользуются?", "opts": ["Передавать через несколько парт одновременно", "Оставить на краю стола для быстрого доступа", "Держать в руке во время объяснения другой операции", "Убрать его в предусмотренное место и передавать только по установленному безопасному порядку"], "a": 3}, {"id": "q_145_59b533", "n": 145, "q": "Что означает безопасное обращение с материалами для младшего школьника?", "opts": ["Отказ от любых новых материалов", "Запоминание общего лозунга без применения на практике", "Предоставление ученикам права самостоятельно менять инструкцию", "Понимание конкретных правил хранения, использования и уборки применяемых материалов"], "a": 3}, {"id": "q_146_a59093", "n": 146, "q": "Как организовать работу с мелкими деталями в младшем классе?", "opts": ["Использовать их с учетом возраста, риска проглатывания и постоянного педагогического наблюдения", "Просить детей держать мелкие элементы во рту во время работы", "Размещать детали у края парты для быстрого доступа", "Раздавать мелкие элементы без учета возраста и состава класса"], "a": 0}, {"id": "q_147_ab775d", "n": 147, "q": "Что должен делать учитель, если сломался инструмент или обнаружена трещина?", "opts": ["Убрать его из использования и организовать безопасную замену или ремонт взрослым", "Попросить ребенка продолжить работу осторожнее", "Оставить инструмент на общей парте", "Скрепить инструмент случайной лентой и сразу вернуть в работу"], "a": 0}, {"id": "q_148_34ce7d", "n": 148, "q": "Какой подход помогает предотвратить усталость и снижение внимания на длительной практической работе?", "opts": ["Требовать непрерывной работы без перерыва", "Запретить ученикам менять положение тела", "Сочетать этапы деятельности, давать краткие паузы и учитывать возрастную работоспособность детей", "Увеличить сложность каждой операции к концу занятия"], "a": 2}, {"id": "q_149_1cd310", "n": 149, "q": "Какой основной критерий должен определять выбор безопасного инструмента для класса?", "opts": ["Стоимость независимо от качества", "Внешняя привлекательность инструмента", "Скорость, с которой учитель может завершить изделие", "Возраст учеников, характер операции, состояние инструмента и возможность контроля"], "a": 3}, {"id": "q_150_6fdba5", "n": 150, "q": "Как понять, что правила безопасности усвоены учениками?", "opts": ["Ученик запомнил цвет коробки с инструментами", "Ученик один раз прочитал плакат в кабинете", "Ученик закончил изделие раньше других", "Ученик применяет их в конкретной ситуации и может объяснить безопасный способ действия"], "a": 3}, {"id": "q_151_832817", "n": 151, "q": "Каковы основные этапы подготовки учителя к уроку художественного труда?", "opts": ["Определить цель, подобрать содержание и материалы, предусмотреть этапы, оценивание и безопасность", "Сначала выбрать украшение кабинета, затем решить, что делать детям", "Подготовить только образец изделия", "Оставить подбор инструментов до начала урока"], "a": 0}, {"id": "q_152_f5e365", "n": 152, "q": "Для чего учитель заранее выполняет изделие или пробный образец?", "opts": ["Чтобы не объяснять цель и критерии урока", "Чтобы проверить последовательность, время, свойства материалов и возможные затруднения", "Чтобы выполнить за учеников основную часть работы", "Чтобы предъявить детям единственно правильный вариант результата"], "a": 1}, {"id": "q_153_ee25dc", "n": 153, "q": "Как использовать технологическую карту на уроке?", "opts": ["Как лист для выставления отметок без объяснения процесса", "Как документ, запрещающий задавать вопросы и менять замысел", "Как понятную опору с этапами и изображениями, которую ученики могут соотносить со своей работой", "Как замену наблюдению учителя за безопасностью"], "a": 2}, {"id": "q_154_a5c92d", "n": 154, "q": "Что важно включить в технологическую карту для младших школьников?", "opts": ["Только длинное текстовое описание профессиональными терминами", "Понятные шаги, визуальные опоры, необходимые материалы и напоминания о безопасности", "Только изображение готового изделия", "Только список критериев после завершения работы"], "a": 1}, {"id": "q_155_3bb328", "n": 155, "q": "Какую функцию выполняет демонстрация инструментов до начала работы?", "opts": ["Заменяет практику и самостоятельное применение", "Позволяет ученикам выбирать любой инструмент без инструкции", "Нужна только для украшения презентации", "Помогает распознать назначение инструмента и понять прием безопасного использования"], "a": 3}, {"id": "q_156_7002b0", "n": 156, "q": "Как поддерживать самостоятельность детей, которые по-разному быстро читают инструкции?", "opts": ["Запретить пользоваться инструкцией до конца урока", "Предложить текстовые и визуальные опоры, а также возможность уточнить отдельный шаг", "Поручить чтение только одному ученику всему классу", "Оценивать учеников по скорости чтения вместо результата"], "a": 1}, {"id": "q_157_48659a", "n": 157, "q": "Что является уместной педагогической помощью ребенку во время создания изделия?", "opts": ["Задать направляющий вопрос или показать нужный прием, сохранив за ребенком доступное решение", "Забрать изделие и завершить его самостоятельно", "Дать ответ, не выясняя, в чем состоит затруднение", "Сравнить ребенка с одноклассником, который уже завершил работу"], "a": 0}, {"id": "q_158_a383e8", "n": 158, "q": "Какой вопрос учителя помогает ученику самостоятельно найти причину неустойчивости конструкции?", "opts": ["Почему ты не сделал так, как на моей фотографии?", "Можно ли закончить работу без проверки основания?", "Какая часть конструкции должна удерживать изделие и как ее можно укрепить?", "Кто из одноклассников виноват в том, что конструкция падает?"], "a": 2}, {"id": "q_159_b61c89", "n": 159, "q": "Как корректно организовать рабочие станции для разных техник?", "opts": ["Позволить ученикам переносить любые инструменты между станциями", "Сделать станции доступными только для одной группы на весь год", "Разместить станции без инструкций и надзора", "Обозначить назначение станции, порядок доступа, правила использования и уборки материалов"], "a": 3}, {"id": "q_160_f68dcf", "n": 160, "q": "Какой навык развивает последовательная смена художественных техник в курсе?", "opts": ["Умение выполнять один прием независимо от замысла", "Умение работать только с привычным образцом", "Умение переносить опыт и выбирать подходящий способ для новой задачи", "Умение избегать освоения материалов"], "a": 2}, {"id": "q_161_d479f1", "n": 161, "q": "Как учителю организовать мини-демонстрацию сложного приема?", "opts": ["Показывать с позиции, откуда всем видно, проговаривать ключевые действия и проверять понимание", "Показывать прием после того, как все дети завершили работу", "Показывать молча, быстро и спиной к классу", "Демонстрировать только готовый результат"], "a": 0}, {"id": "q_162_26e985", "n": 162, "q": "Как следует управлять временем на уроке с практической работой?", "opts": ["Увеличивать вводную часть независимо от сложности практики", "Оставить время на ввод, практику, уборку и обсуждение, уточняя темп по ходу урока", "Закончить урок до того, как ученики успеют приступить к работе", "Отдать все время изготовлению изделия без уборки и рефлексии"], "a": 1}, {"id": "q_163_78f134", "n": 163, "q": "Что помогает учителю оценить эффективность собственного урока?", "opts": ["Сравнить количество использованных инструментов", "Сопоставить запланированные результаты с наблюдениями, работами детей и их рефлексией", "Опираться только на то, понравился ли учителю образец", "Считать успешным урок, если в кабинете было тихо"], "a": 1}, {"id": "q_164_e404bd", "n": 164, "q": "Какой педагогический прием позволяет учитывать разные темпы работы без давления на детей?", "opts": ["Остановить всех учеников, когда первый закончит", "Требовать одинаковой скорости выполнения от всего класса", "Сократить практическое время для тех, кто работает медленнее", "Предусмотреть обязательный минимум и дополнительные задания для тех, кто завершает раньше"], "a": 3}, {"id": "q_165_698761", "n": 165, "q": "Какую роль играет вопрос «Что бы ты изменил в своей работе?» в завершении урока?", "opts": ["Позволяет учителю сравнить детей по числу исправлений", "Заменяет анализ учебной цели", "Проверяет знание названий всех материалов", "Побуждает ученика к рефлексии и планированию дальнейшего развития навыка"], "a": 3}, {"id": "q_166_110cd3", "n": 166, "q": "Как организовать хранение незавершенных изделий между уроками?", "opts": ["Оставить изделия на проходе в кабинете", "Подписать и разместить работы так, чтобы детали не повредились и не смешались", "Попросить детей забрать чужие детали домой", "Сложить все изделия одной стопкой без маркировки"], "a": 1}, {"id": "q_167_ca457d", "n": 167, "q": "Какой прием помогает закрепить новое умение после практической работы?", "opts": ["Оценить только внешний вид изделия", "Кратко повторить ключевой прием и предложить применить его в измененном задании", "Повторно выполнить ту же операцию без обсуждения и вариации", "Предложить забыть прием после изготовления изделия"], "a": 1}, {"id": "q_168_b87943", "n": 168, "q": "Как учителю выбрать примеры ученических работ для общего обсуждения?", "opts": ["Показать только работу с ошибками как отрицательный пример", "Подобрать разные решения, показывающие достижение цели и возможность улучшения без унижения авторов", "Выбрать только изделия самых успешных учеников", "Показать работу без согласия автора и высмеять ее недостатки"], "a": 1}, {"id": "q_169_2236db", "n": 169, "q": "Что развивает у детей словарь художественных понятий?", "opts": ["Использование терминов только учителем", "Заучивание длинного списка без практического применения", "Запрет на описательные слова, понятные детям", "Употребление терминов в наблюдении, объяснении приема и обсуждении собственного решения"], "a": 3}, {"id": "q_170_cf26a3", "n": 170, "q": "Как проверять усвоение понятия «ритм» в орнаменте?", "opts": ["Попросить назвать самый яркий цвет узора", "Попросить переписать определение без примера", "Попросить ученика показать и объяснить повтор или закономерное чередование элементов", "Проверить, насколько быстро ученик закончил орнамент"], "a": 2}, {"id": "q_171_60414d", "n": 171, "q": "Какой показатель характеризует развитие мелкой моторики в художественно-трудовой деятельности?", "opts": ["Все более контролируемые и точные движения при работе с доступными материалами и инструментами", "Способность выполнить трудную операцию только с помощью взрослого", "Умение удерживать инструмент без выполнения задачи", "Увеличение количества деталей независимо от аккуратности движений"], "a": 0}, {"id": "q_172_58a421", "n": 172, "q": "Как развивать пространственное мышление через конструирование?", "opts": ["Отказываться от обсуждения формы и расположения частей", "Предлагать соотносить плоскую развертку, сгибы и получающуюся объемную форму", "Считать пространственное мышление врожденным и неизменным", "Давать только готовые объемные модели для раскрашивания"], "a": 1}, {"id": "q_173_f6fb0a", "n": 173, "q": "Какой педагогический подход способствует развитию воображения ребенка?", "opts": ["Запрещать изменять цвет и форму даже при обоснованной идее", "Требовать точного копирования любого образца", "Предоставлять понятную задачу и пространство для нескольких способов ее художественного решения", "Оценивать творчество исключительно по реалистичности изображения"], "a": 2}, {"id": "q_174_387cd3", "n": 174, "q": "Как учитель может развивать способность детей видеть эстетические качества окружающей среды?", "opts": ["Использовать только изображения из учебника, не обращаясь к среде", "Попросить запомнить названия всех предметов в кабинете", "Организовать наблюдение формы, цвета и фактуры предметов с последующим осмысленным художественным заданием", "Запретить связывать наблюдение с практическими заданиями"], "a": 2}, {"id": "q_175_0c114d", "n": 175, "q": "Почему важно учитывать индивидуальный опыт ребенка при выборе темы художественной работы?", "opts": ["Учет опыта позволяет не обучать новым приемам", "Все дети должны иллюстрировать одинаковые семейные события", "Личный опыт должен полностью заменить учебные цели", "Знакомые впечатления могут стать основой осмысленного замысла и личного высказывания"], "a": 3}, {"id": "q_176_531807", "n": 176, "q": "Как поддержать ребенка, который говорит, что «не умеет рисовать»?", "opts": ["Подтвердить его оценку и освободить от всех заданий", "Попросить сделать точную копию сложного изображения", "Сравнить его рисунок с работой профессионального художника", "Предложить доступный способ начать работу и ценить процесс освоения приема и выражения замысла"], "a": 3}, {"id": "q_177_b80d25", "n": 177, "q": "Как художественный труд способствует формированию самостоятельности?", "opts": ["Ученик всегда действует только по команде учителя", "Ученик отказывается принимать решения", "Ученик учится выбирать, планировать, проверять и корректировать доступные действия", "Ученик получает готовое изделие без участия в процессе"], "a": 2}, {"id": "q_178_770e24", "n": 178, "q": "Как развивать у детей бережное отношение к результатам одноклассников?", "opts": ["Разрешить оценивать автора вместо его работы", "Организовать конкурс на самое смешное изделие", "Установить правила уважительного обсуждения и просить комментировать конкретные решения работы", "Показывать работы только для выявления ошибок"], "a": 2}, {"id": "q_179_b6b7fe", "n": 179, "q": "Как оценивать развитие навыка, если качество изделия зависит от разного исходного опыта детей?", "opts": ["Учитывать индивидуальный прогресс и достижение общих понятных критериев", "Оценивать исключительно врожденные способности", "Сравнивать каждого ученика только с самым опытным одноклассником", "Отказываться от любых наблюдений за прогрессом"], "a": 0}, {"id": "q_180_7d1f2f", "n": 180, "q": "Что помогает связать эстетическое восприятие с практическим творчеством?", "opts": ["Рассмотреть выразительные особенности образца и применить наблюдения в собственном замысле", "Скопировать образец без обсуждения его выразительности", "Оценить только аккуратность парты", "Отделить рассматривание от любых практических задач"], "a": 0}, {"id": "q_181_2d7f86", "n": 181, "q": "Какую задачу решает словесное описание собственной работы учеником?", "opts": ["Заменяет изделие письменным ответом во всех случаях", "Проверяет только грамотность без связи с предметом", "Помогает осознать и сообщить замысел, использованные приемы и особенности результата", "Нужно исключительно для того, чтобы сравнить авторов"], "a": 2}, {"id": "q_182_ee398a", "n": 182, "q": "Как педагог может развивать культуру труда на уроках художественного труда?", "opts": ["Формировать привычку планировать работу, соблюдать порядок, экономно использовать материалы и убирать место", "Собирать инструменты до выполнения задания", "Считать порядок рабочего места не связанным с деятельностью", "Требовать чистоты только от учеников, закончивших раньше"], "a": 0}, {"id": "q_183_603872", "n": 183, "q": "Как связать индивидуальный творческий выбор с общей учебной задачей?", "opts": ["Отказаться от общей задачи и оценивать любые действия одинаково", "Определить общие критерии результата, оставив выбор формы, цвета или способа в установленных пределах", "Задать каждому ученику совершенно несвязанные требования", "Разрешить свободный выбор только после того, как учитель закончил изделие"], "a": 1}, {"id": "q_184_11ef36", "n": 184, "q": "Какой способ помогает ребенку переносить освоенную технику в новый контекст?", "opts": ["Оценивать перенос навыка без практического задания", "Повторять без изменений одну и ту же поделку до конца года", "Предложить применить тот же прием для другого замысла или материала и сравнить результат", "Запретить использовать освоенный прием в новых проектах"], "a": 2}, {"id": "q_185_b438f6", "n": 185, "q": "Что учитель должен учитывать при подготовке иллюстраций и образцов для младших школьников?", "opts": ["Только размер файла и яркость экрана", "Только количество изображений на одном слайде", "Обязательное наличие одного образца на все возможные задания", "Их соответствие цели, возрастная доступность, качество изображения и разнообразие решений"], "a": 3}, {"id": "q_186_c58298", "n": 186, "q": "Как использовать образцы работ для обсуждения качества?", "opts": ["Попросить угадать, кому принадлежит самая слабая работа", "Считать один образец эталоном для всех изделий", "Обсуждать только использованные цвета", "Предложить детям анализировать сильные стороны и возможные улучшения по понятным критериям"], "a": 3}, {"id": "q_187_eddc1e", "n": 187, "q": "Почему важно обозначать критерии до начала практической работы?", "opts": ["Ученики могут ориентироваться на ожидаемый результат и самостоятельно проверять работу", "Это исключает необходимость педагогической поддержки", "Это позволяет не обсуждать цель задания", "Это гарантирует одинаковые художественные решения"], "a": 0}, {"id": "q_188_847e2a", "n": 188, "q": "Что означает доступность учебного задания?", "opts": ["Задание не требует от ученика новых действий", "Задание выполняется без материалов и инструментов", "Ученик может выполнить его с учетом имеющихся знаний и получить посильную поддержку для продвижения", "Задание всегда должно быть максимально простым и одинаковым"], "a": 2}, {"id": "q_189_09f721", "n": 189, "q": "Какой результат свидетельствует о понимании учеником свойств материала?", "opts": ["Ученик повторяет название материала, не применяя его", "Ученик выбирает случайный способ крепления", "Ученик использует материал только потому, что он самый яркий", "Ученик выбирает способ обработки, объясняя, как свойства материала влияют на решение"], "a": 3}, {"id": "q_190_45a559", "n": 190, "q": "Как развивать критическое восприятие художественной работы без подавления творчества?", "opts": ["Запрещать детям высказывать мнение о визуальном решении", "Побуждать ученика аргументировать наблюдение, отличая личное предпочтение от связи с задачей", "Считать критику возможной только от учителя", "Объявлять все личные суждения неверными"], "a": 1}, {"id": "q_191_cb2715", "n": 191, "q": "Какой вопрос помогает оценить связь формы изделия с его назначением?", "opts": ["Сколько минут заняла уборка?", "Кто придумал название изделия?", "Какой материал самый дорогой?", "Почему выбранная форма удобна или выразительна для того, для чего предназначено изделие?"], "a": 3}, {"id": "q_192_bc5dcf", "n": 192, "q": "Что должна делать учительская инструкция, если в задании есть выбор способа исполнения?", "opts": ["Указывать выбор, но запрещать любые отличия", "Разъяснять обязательные требования и оставлять понятное пространство для выбора ученика", "Перечислять единственно допустимый внешний вид изделия", "Скрывать критерии до окончания работы"], "a": 1}, {"id": "q_193_c4a18e", "n": 193, "q": "Как педагог может использовать выставку работ для обучения, а не только для демонстрации?", "opts": ["Разместить изделия без подписей и обратной связи", "Заменить выставкой практическое освоение темы", "Организовать просмотр с вопросами о замысле, приемах, композиции и критериях", "Наградить только самую большую работу"], "a": 2}, {"id": "q_194_5a4792", "n": 194, "q": "Какое решение помогает избежать чрезмерной помощи взрослого в работе ребенка?", "opts": ["Попросить более сильного ученика завершить изделие", "Оценить, какая именно операция вызывает затруднение, и дать минимально достаточную опору", "Выполнять все действия за ребенка ради аккуратного результата", "Оставить ребенка без поддержки при явной опасности"], "a": 1}, {"id": "q_195_cfe6e1", "n": 195, "q": "Что значит уважать авторство детской работы?", "opts": ["Признавать вклад ученика, спрашивать разрешение на показ и корректно указывать автора", "Публиковать изображение работы без учета установленных правил", "Представлять результат ученика как собственный образец учителя", "Изменять работу без ведома ученика"], "a": 0}, {"id": "q_196_94fc0d", "n": 196, "q": "Какой элемент урока дает ученику возможность осмыслить дальнейшее развитие своего умения?", "opts": ["Выдача оценки без комментария", "Проверка присутствия в классе", "Рефлексия с конкретным выводом о том, что получилось и чему нужно научиться", "Сбор материалов до начала работы"], "a": 2}, {"id": "q_197_5a1e41", "n": 197, "q": "Что лучше всего характеризует содержательную оценку практической работы?", "opts": ["Она зависит только от отношения учителя к ученику", "Она связана с учебной целью, конкретными критериями и наблюдаемыми действиями ученика", "Она одинаково высока у всех независимо от работы", "Она определяется тем, кто принес больше материалов"], "a": 1}, {"id": "q_198_0c1438", "n": 198, "q": "Какое задание проверяет понимание последовательности технологических операций?", "opts": ["Попросить выбрать самый длинный инструмент", "Попросить ученика расположить этапы изготовления в верном порядке и объяснить связь между ними", "Попросить посчитать учеников в группе", "Попросить назвать цвет готового изделия"], "a": 1}, {"id": "q_199_6668cf", "n": 199, "q": "Что означает методическая целесообразность выбранной техники?", "opts": ["Техника требует самого большого числа инструментов", "Техника полностью исключает самостоятельность детей", "Техника обязательно должна быть новой для учителя", "Техника соответствует цели урока, материалу, возрасту и условиям безопасной работы"], "a": 3}, {"id": "q_200_8d1b01", "n": 200, "q": "Как избежать превращения урока художественного труда в изготовление одинаковых поделок?", "opts": ["Отказаться от объяснения приемов и критериев", "Попросить детей принести готовые изделия из дома", "Сохранить общую учебную цель, но предоставить выбор в композиции, деталях или способах выражения", "Оценивать только совпадение с образцом"], "a": 2}]}];
+
+    // Безопасное хранилище (работает и через file:// на Windows, и через HTTPS)
+    const memoryFallback = {};
+    let storageAvailable = true;
+
+    function loadState() {
+      const empty = { subjects: {} };
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return empty;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.subjects) return parsed;
+        return empty;
+      } catch (e) {
+        storageAvailable = false;
+        return memoryFallback.state || empty;
+      }
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        storageAvailable = false;
+        memoryFallback.state = state;
+      }
+    }
+
+    let state = loadState();
+
+    function getSubjectState(testId) {
+      if (!state.subjects[testId]) {
+        state.subjects[testId] = {
+          answers: {},      // qId -> selectedOptionIndex
+          mistakes: {},     // qId -> streak (0 or 1; deleted at 2)
+          currentIndex: 0
+        };
+      }
+      return state.subjects[testId];
+    }
+
+    function getTestById(testId) {
+      return TESTS_DATA.find((t) => t.id === testId);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    // Глобальное состояние UI
+    let view = "home"; // home | study | mistakes | mistakes_done | exam | exam_done
+    let activeTestId = null;
+    let showNavGrid = false;
+    let modal = null; // { type: 'exam_setup' | 'reset', testId, examCount }
+
+    // Сессия «Работа над ошибками»
+    let mistakeSession = null;
+    // { queue: [qId], idx: 0, answered: {}, feedback: null, mastered: 0, progressed: 0, failed: 0 }
+
+    // Сессия «Пробный экзамен»
+    let examSession = null;
+    let examTimerHandle = null;
+    // { questions: [qObj], idx: 0, answers: {}, startedAt: ms, elapsedSec: 0, filter: 'wrong' }
+
+    function stopExamTimer() {
+      if (examTimerHandle) {
+        clearInterval(examTimerHandle);
+        examTimerHandle = null;
+      }
+    }
+
+    // Запись ответа в систему «2 подряд»
+    function applyMistakeRule(subState, qId, isCorrect) {
+      const inMistakes = Object.prototype.hasOwnProperty.call(subState.mistakes, qId);
+      if (!isCorrect) {
+        subState.mistakes[qId] = 0;
+        return { status: "reset", streak: 0 };
+      }
+      if (inMistakes) {
+        const nextStreak = (subState.mistakes[qId] || 0) + 1;
+        if (nextStreak >= 2) {
+          delete subState.mistakes[qId];
+          return { status: "mastered", streak: 2 };
+        } else {
+          subState.mistakes[qId] = nextStreak;
+          return { status: "progress", streak: nextStreak };
+        }
+      }
+      return { status: "clean", streak: 0 };
+    }
+
+    // Подсчёт статистики по предмету
+    function getSubjectStats(test) {
+      const sub = getSubjectState(test.id);
+      const total = test.questions.length;
+      let answered = 0;
+      let correct = 0;
+      for (const q of test.questions) {
+        if (Object.prototype.hasOwnProperty.call(sub.answers, q.id)) {
+          answered++;
+          if (sub.answers[q.id] === q.a) correct++;
+        }
+      }
+      const mistakeIds = Object.keys(sub.mistakes).filter((id) =>
+        test.questions.some((q) => q.id === id)
+      );
+      const streak1 = mistakeIds.filter((id) => sub.mistakes[id] === 1).length;
+      const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      return { total, answered, correct, pct, mistakes: mistakeIds.length, streak1 };
+    }
+
+    // Переходы
+    function goHome() {
+      stopExamTimer();
+      view = "home";
+      showNavGrid = false;
+      modal = null;
+      render();
+    }
+
+    function startStudy(testId) {
+      const test = getTestById(testId);
+      if (!test) return;
+      activeTestId = testId;
+      const sub = getSubjectState(testId);
+      if (sub.currentIndex < 0 || sub.currentIndex >= test.questions.length) {
+        sub.currentIndex = 0;
+      }
+      showNavGrid = false;
+      view = "study";
+      render();
+    }
+
+    function startMistakes(testId) {
+      const test = getTestById(testId);
+      if (!test) return;
+      const sub = getSubjectState(testId);
+      const ids = Object.keys(sub.mistakes).filter((id) =>
+        test.questions.some((q) => q.id === id)
+      );
+      if (ids.length === 0) return;
+
+      activeTestId = testId;
+      mistakeSession = {
+        queue: shuffleArray(ids),
+        idx: 0,
+        answered: {},
+        feedback: null,
+        mastered: 0,
+        progressed: 0,
+        failed: 0
+      };
+      view = "mistakes";
+      render();
+    }
+
+    function openExamModal(testId) {
+      const test = getTestById(testId);
+      if (!test) return;
+      const defaultCount = Math.min(30, test.questions.length);
+      modal = { type: "exam_setup", testId, examCount: defaultCount };
+      render();
+    }
+
+    function launchExam(testId, count) {
+      const test = getTestById(testId);
+      if (!test) return;
+      stopExamTimer();
+      activeTestId = testId;
+      modal = null;
+      const picked = shuffleArray(test.questions).slice(0, Math.min(count, test.questions.length));
+      examSession = {
+        questions: picked,
+        idx: 0,
+        answers: {},
+        startedAt: Date.now(),
+        elapsedSec: 0,
+        filter: "wrong"
+      };
+      showNavGrid = false;
+      view = "exam";
+      examTimerHandle = setInterval(() => {
+        if (!examSession || view !== "exam") return;
+        examSession.elapsedSec = Math.floor((Date.now() - examSession.startedAt) / 1000);
+        const el = document.getElementById("examTimerText");
+        if (el) el.textContent = formatDuration(examSession.elapsedSec);
+      }, 1000);
+      render();
+    }
+
+    function finishExam() {
+      if (!examSession) return;
+      stopExamTimer();
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      examSession.elapsedSec = Math.floor((Date.now() - examSession.startedAt) / 1000);
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (const q of examSession.questions) {
+        const chosen = examSession.answers[q.id];
+        const isCorrect = chosen === q.a;
+        if (isCorrect) {
+          correctCount++;
+          applyMistakeRule(sub, q.id, true);
+        } else {
+          wrongCount++;
+          applyMistakeRule(sub, q.id, false);
+        }
+      }
+      saveState();
+      examSession.correctCount = correctCount;
+      examSession.wrongCount = wrongCount;
+      examSession.filter = wrongCount > 0 ? "wrong" : "all";
+      view = "exam_done";
+      render();
+    }
+
+    // Обработка ответа в режиме обучения
+    function answerStudy(optIndex) {
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      const q = test.questions[sub.currentIndex];
+      if (Object.prototype.hasOwnProperty.call(sub.answers, q.id)) return;
+
+      sub.answers[q.id] = optIndex;
+      const isCorrect = optIndex === q.a;
+      const ruleRes = applyMistakeRule(sub, q.id, isCorrect);
+      sub.lastFeedback = { qId: q.id, isCorrect, ruleRes };
+      saveState();
+      render();
+    }
+
+    // Обработка ответа в режиме работы над ошибками
+    function answerMistake(optIndex) {
+      if (!mistakeSession) return;
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      const qId = mistakeSession.queue[mistakeSession.idx];
+      if (Object.prototype.hasOwnProperty.call(mistakeSession.answered, qId)) return;
+
+      const q = test.questions.find((item) => item.id === qId);
+      const isCorrect = optIndex === q.a;
+      const ruleRes = applyMistakeRule(sub, qId, isCorrect);
+
+      mistakeSession.answered[qId] = { chosen: optIndex, isCorrect, ruleRes };
+      if (ruleRes.status === "mastered") mistakeSession.mastered++;
+      else if (ruleRes.status === "progress") mistakeSession.progressed++;
+      else mistakeSession.failed++;
+
+      saveState();
+      render();
+    }
+
+    // Обработка ответа в режиме экзамена
+    function answerExam(optIndex) {
+      if (!examSession) return;
+      const q = examSession.questions[examSession.idx];
+      examSession.answers[q.id] = optIndex;
+      render();
+    }
+
+    function resetSubjectProgress(testId, includeMistakes) {
+      const sub = getSubjectState(testId);
+      sub.answers = {};
+      sub.currentIndex = 0;
+      sub.lastFeedback = null;
+      if (includeMistakes) {
+        sub.mistakes = {};
+      }
+      saveState();
+      modal = null;
+      render();
+    }
+
+    // Экспорт / Импорт прогресса между Mac, Windows и телефоном
+    function exportProgress() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "december_tests_progress.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("importFileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.subjects) {
+            state = parsed;
+            saveState();
+            alert("Прогресс и список ошибок успешно загружены!");
+            render();
+          } else {
+            alert("Файл не похож на резервную копию прогресса.");
+          }
+        } catch (e) {
+          alert("Ошибка чтения файла JSON.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      ev.target.value = "";
+    });
+
+    // Горячие клавиши для Windows и Mac
+    document.addEventListener("keydown", (e) => {
+      if (modal) {
+        if (e.key === "Escape") {
+          modal = null;
+          render();
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      const mapOpt = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3, "ф": 0, "и": 1, "с": 2, "в": 3 };
+
+      if (view === "study") {
+        const test = getTestById(activeTestId);
+        const sub = getSubjectState(activeTestId);
+        if (Object.prototype.hasOwnProperty.call(mapOpt, key)) {
+          answerStudy(mapOpt[key]);
+        } else if (e.key === "ArrowRight" || e.key === "Enter") {
+          if (sub.currentIndex < test.questions.length - 1) {
+            sub.currentIndex++;
+            saveState();
+            render();
+          }
+        } else if (e.key === "ArrowLeft") {
+          if (sub.currentIndex > 0) {
+            sub.currentIndex--;
+            saveState();
+            render();
+          }
+        }
+      } else if (view === "mistakes" && mistakeSession) {
+        if (Object.prototype.hasOwnProperty.call(mapOpt, key)) {
+          answerMistake(mapOpt[key]);
+        } else if (e.key === "ArrowRight" || e.key === "Enter") {
+          const qId = mistakeSession.queue[mistakeSession.idx];
+          if (Object.prototype.hasOwnProperty.call(mistakeSession.answered, qId)) {
+            if (mistakeSession.idx < mistakeSession.queue.length - 1) {
+              mistakeSession.idx++;
+              render();
+            } else {
+              view = "mistakes_done";
+              render();
+            }
+          }
+        }
+      } else if (view === "exam" && examSession) {
+        if (Object.prototype.hasOwnProperty.call(mapOpt, key)) {
+          answerExam(mapOpt[key]);
+        } else if (e.key === "ArrowRight") {
+          if (examSession.idx < examSession.questions.length - 1) {
+            examSession.idx++;
+            render();
+          }
+        } else if (e.key === "ArrowLeft") {
+          if (examSession.idx > 0) {
+            examSession.idx--;
+            render();
+          }
+        }
+      }
+    });
+
+    // ==================== RENDER ====================
+
+    function renderHome() {
+      let totalQuestions = 0;
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let totalMistakes = 0;
+
+      const cardsHtml = TESTS_DATA.map((test) => {
+        const st = getSubjectStats(test);
+        totalQuestions += st.total;
+        totalAnswered += st.answered;
+        totalCorrect += st.correct;
+        totalMistakes += st.mistakes;
+        const progressPct = st.total > 0 ? Math.round((st.answered / st.total) * 100) : 0;
+
+        return `
+          <div class="subject-card">
+            <div class="subject-accent-bar" style="background:${test.accent}"></div>
+            <div class="subject-head">
+              <h3 class="subject-title">${escapeHtml(test.title)}</h3>
+              <span class="pill-badge pill-neutral">${st.total} вопр.</span>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Пройдено: <strong>${st.answered} / ${st.total}</strong></span>
+                <span>${st.answered > 0 ? "Точность: " + st.pct + "%" : "Не начат"}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${progressPct}%; background:${test.accent}"></div>
+              </div>
+            </div>
+
+            <div class="card-badges">
+              ${
+                st.mistakes > 0
+                  ? `<span class="pill-badge pill-red">Ошибки: ${st.mistakes}</span>` +
+                    (st.streak1 > 0 ? `<span class="pill-badge pill-amber">Почти выучено (1/2): ${st.streak1}</span>` : "")
+                  : st.answered > 0
+                    ? `<span class="pill-badge pill-green">Ошибок нет</span>`
+                    : `<span class="pill-badge pill-neutral">Готов к старту</span>`
+              }
+            </div>
+
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="startStudy('${test.id}')">
+                ${st.answered > 0 && st.answered < st.total ? "Продолжить" : "Учить"}
+              </button>
+              <button class="btn btn-danger-soft" onclick="startMistakes('${test.id}')" ${st.mistakes === 0 ? "disabled" : ""}>
+                Ошибки (${st.mistakes})
+              </button>
+              <button class="btn btn-soft" onclick="openExamModal('${test.id}')">
+                Экзамен
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const overallAcc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      const remainingSlots = Math.max(0, TOTAL_PLANNED_TESTS - TESTS_DATA.length);
+
+      return `
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-logo">✓</div>
+            <div>
+              <h1 class="brand-title">Декабрьские тесты</h1>
+              <p class="brand-sub">Офлайн PWA-тренажёр · Ошибки снимаются после 2 верных подряд</p>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button class="btn btn-soft btn-sm" onclick="exportProgress()" title="Скачать файл с прогрессом для переноса между Mac и Windows">Экспорт прогресса</button>
+            <button class="btn btn-soft btn-sm" onclick="document.getElementById('importFileInput').click()">Импорт</button>
+          </div>
+        </header>
+
+        <section class="stats-strip">
+          <div class="stat-card">
+            <div class="stat-label">Предметов в базе</div>
+            <div class="stat-value">${TESTS_DATA.length} <span style="font-size:15px;color:var(--text-muted);font-weight:600">/ ${TOTAL_PLANNED_TESTS}</span></div>
+            <div class="stat-hint">${totalQuestions} вопросов всего</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Пройдено вопросов</div>
+            <div class="stat-value">${totalAnswered}</div>
+            <div class="stat-hint">Точность: ${overallAcc}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">В работе над ошибками</div>
+            <div class="stat-value" style="color:${totalMistakes > 0 ? 'var(--red)' : 'var(--green)'}">${totalMistakes}</div>
+            <div class="stat-hint">Снимается за 2 верных подряд</div>
+          </div>
+        </section>
+
+        <section class="cards-grid">
+          ${cardsHtml}
+        </section>
+
+        ${remainingSlots > 0 ? `
+          <div class="slot-note">
+            <span><strong>Свободные слоты:</strong> ещё ${remainingSlots} из ${TOTAL_PLANNED_TESTS} тестов можно добавить позже — просто положите новые <code>.xlsx</code> в папку <code>tests/</code> и запустите <code>build.py</code>.</span>
+          </div>
+        ` : ""}
+
+        <footer class="footer-bar">
+          <span>Сборка: ${BUILD_STAMP} · Работает офлайн на Windows, macOS, iOS и Android</span>
+          <span>${storageAvailable ? "Автосохранение активно" : "Режим памяти (браузер ограничил localStorage)"}</span>
+        </footer>
+      `;
+    }
+
+    function renderStreakPill(streak, isMastered) {
+      if (isMastered) {
+        return `
+          <span class="streak-pill pill-green">
+            <span class="streak-dots"><span class="s-dot filled"></span><span class="s-dot filled"></span></span>
+            Закреплено (2/2)
+          </span>
+        `;
+      }
+      const cls = streak === 1 ? "pill-amber" : "pill-red";
+      return `
+        <span class="streak-pill ${cls}">
+          <span class="streak-dots">
+            <span class="s-dot ${streak >= 1 ? 'filled' : ''}"></span>
+            <span class="s-dot ${streak >= 2 ? 'filled' : ''}"></span>
+          </span>
+          Ошибки: ${streak}/2 подряд
+        </span>
+      `;
+    }
+
+    function renderStudy() {
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      const q = test.questions[sub.currentIndex];
+      const answered = Object.prototype.hasOwnProperty.call(sub.answers, q.id);
+      const chosen = sub.answers[q.id];
+      const inMistakes = Object.prototype.hasOwnProperty.call(sub.mistakes, q.id);
+      const streak = inMistakes ? sub.mistakes[q.id] : 0;
+      const pct = Math.round(((sub.currentIndex + 1) / test.questions.length) * 100);
+
+      let navHtml = "";
+      if (showNavGrid) {
+        const cells = test.questions.map((item, i) => {
+          let stClass = "";
+          if (Object.prototype.hasOwnProperty.call(sub.mistakes, item.id)) {
+            stClass = sub.mistakes[item.id] === 1 ? "st-amber" : "st-bad";
+          } else if (Object.prototype.hasOwnProperty.call(sub.answers, item.id)) {
+            stClass = sub.answers[item.id] === item.a ? "st-ok" : "st-bad";
+          }
+          const cur = i === sub.currentIndex ? "current" : "";
+          return `<button class="nav-cell ${stClass} ${cur}" onclick="jumpStudy(${i})">${i + 1}</button>`;
+        }).join("");
+
+        navHtml = `
+          <div class="nav-grid-panel">
+            <div class="nav-grid-head">
+              <span>Навигация по вопросам (${test.questions.length})</span>
+              <button class="btn btn-soft btn-sm" onclick="toggleNavGrid()">Скрыть</button>
+            </div>
+            <div class="nav-grid">${cells}</div>
+          </div>
+        `;
+      }
+
+      const optionsHtml = q.opts.map((optText, i) => {
+        let cls = "";
+        if (answered) {
+          if (i === q.a) cls = "correct";
+          else if (i === chosen) cls = "wrong";
+        }
+        return `
+          <button class="option-tile ${cls}" onclick="answerStudy(${i})" ${answered ? "disabled" : ""}>
+            <span class="opt-letter">${LETTERS[i]}</span>
+            <span class="opt-text">${escapeHtml(optText)}</span>
+          </button>
+        `;
+      }).join("");
+
+      let feedbackHtml = "";
+      if (answered) {
+        const isCorrect = chosen === q.a;
+        const justMastered = sub.lastFeedback && sub.lastFeedback.qId === q.id && sub.lastFeedback.ruleRes.status === "mastered";
+        if (justMastered) {
+          feedbackHtml = `<div class="feedback-banner fb-green"><span>Верно! Вопрос закреплён (2/2) и удалён из списка ошибок.</span></div>`;
+        } else if (isCorrect && inMistakes) {
+          feedbackHtml = `<div class="feedback-banner fb-amber"><span>Верно! Прогресс закрепления: 1 из 2 подряд. Ответьте верно ещё раз в «Работе над ошибками».</span></div>`;
+        } else if (isCorrect) {
+          feedbackHtml = `<div class="feedback-banner fb-green"><span>Правильно!</span></div>`;
+        } else {
+          feedbackHtml = `<div class="feedback-banner fb-red"><span>Неверно. Правильный ответ: ${LETTERS[q.a]}. Вопрос добавлен в «Работу над ошибками» (0/2).</span></div>`;
+        }
+      }
+
+      return `
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <div class="quiz-title-group">
+              <button class="btn btn-soft btn-sm" onclick="goHome()">← Предметы</button>
+              <span class="quiz-subject-name" title="${escapeHtml(test.title)}">${escapeHtml(test.title)}</span>
+            </div>
+            <div class="top-actions">
+              <button class="btn btn-soft btn-sm" onclick="toggleNavGrid()">Сетка (${sub.currentIndex + 1}/${test.questions.length})</button>
+              <button class="btn btn-soft btn-sm" onclick="openResetModal('${test.id}')">Сброс</button>
+            </div>
+          </div>
+
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-inner" style="width:${pct}%; background:${test.accent}"></div>
+          </div>
+
+          ${navHtml}
+
+          <div class="question-card">
+            <div class="q-meta-row">
+              <span class="pill-badge pill-neutral">Вопрос #${sub.currentIndex + 1} из ${test.questions.length}</span>
+              ${inMistakes ? renderStreakPill(streak, false) : ""}
+            </div>
+            <h2 class="q-text">${escapeHtml(q.q)}</h2>
+            <div class="options-list">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+
+          <div class="quiz-footer">
+            <button class="btn btn-soft" onclick="stepStudy(-1)" ${sub.currentIndex === 0 ? "disabled" : ""}>← Назад</button>
+            <button class="btn btn-soft" onclick="jumpFirstUnanswered()">К первому новому</button>
+            <button class="btn btn-dark" onclick="stepStudy(1)" ${sub.currentIndex >= test.questions.length - 1 ? "disabled" : ""}>Далее →</button>
+          </div>
+
+          <div class="kbd-hint">Клавиатура: 1–4 или A–D для ответа · ← / → или Enter для перехода</div>
+        </div>
+      `;
+    }
+
+    function renderMistakes() {
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      const qId = mistakeSession.queue[mistakeSession.idx];
+      const q = test.questions.find((item) => item.id === qId);
+      const ansRecord = mistakeSession.answered[qId];
+      const answered = Boolean(ansRecord);
+      const inMistakes = Object.prototype.hasOwnProperty.call(sub.mistakes, qId);
+      const currentStreak = inMistakes ? sub.mistakes[qId] : 2;
+      const isMasteredNow = answered && ansRecord.ruleRes.status === "mastered";
+      const pct = Math.round(((mistakeSession.idx + 1) / mistakeSession.queue.length) * 100);
+
+      const optionsHtml = q.opts.map((optText, i) => {
+        let cls = "";
+        if (answered) {
+          if (i === q.a) cls = "correct";
+          else if (i === ansRecord.chosen) cls = "wrong";
+        }
+        return `
+          <button class="option-tile ${cls}" onclick="answerMistake(${i})" ${answered ? "disabled" : ""}>
+            <span class="opt-letter">${LETTERS[i]}</span>
+            <span class="opt-text">${escapeHtml(optText)}</span>
+          </button>
+        `;
+      }).join("");
+
+      let feedbackHtml = "";
+      if (answered) {
+        if (ansRecord.ruleRes.status === "mastered") {
+          feedbackHtml = `<div class="feedback-banner fb-green"><span>Отлично! 2 из 2 подряд — вопрос полностью закреплён и убран из ошибок.</span></div>`;
+        } else if (ansRecord.ruleRes.status === "progress") {
+          feedbackHtml = `<div class="feedback-banner fb-amber"><span>Верно! Засчитано 1 из 2 подряд. Ещё один верный ответ в следующем круге — и вопрос исчезнет.</span></div>`;
+        } else {
+          feedbackHtml = `<div class="feedback-banner fb-red"><span>Сброшено (0/2). Правильный ответ: ${LETTERS[q.a]}. Нужно ответить правильно 2 раза подряд.</span></div>`;
+        }
+      }
+
+      const isLast = mistakeSession.idx >= mistakeSession.queue.length - 1;
+
+      return `
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <div class="quiz-title-group">
+              <button class="btn btn-soft btn-sm" onclick="goHome()">← Предметы</button>
+              <span class="quiz-subject-name">Работа над ошибками · ${escapeHtml(test.title)}</span>
+            </div>
+            <span class="pill-badge pill-red">${mistakeSession.idx + 1} / ${mistakeSession.queue.length}</span>
+          </div>
+
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-inner" style="width:${pct}%; background:var(--red)"></div>
+          </div>
+
+          <div class="question-card">
+            <div class="q-meta-row">
+              <span class="pill-badge pill-neutral">Вопрос #${q.n} из базы</span>
+              ${renderStreakPill(currentStreak, isMasteredNow)}
+            </div>
+            <h2 class="q-text">${escapeHtml(q.q)}</h2>
+            <div class="options-list">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+
+          <div class="quiz-footer">
+            <span class="pill-badge pill-neutral">Закреплено в раунде: ${mistakeSession.mastered}</span>
+            <button class="btn btn-primary" onclick="nextMistakeStep()" ${!answered ? "disabled" : ""}>
+              ${isLast ? "Итоги раунда →" : "Следующая ошибка →"}
+            </button>
+          </div>
+          <div class="kbd-hint">Клавиатура: 1–4 или A–D для ответа · Enter для перехода</div>
+        </div>
+      `;
+    }
+
+    function renderMistakesDone() {
+      const test = getTestById(activeTestId);
+      const st = getSubjectStats(test);
+      const allCleared = st.mistakes === 0;
+
+      return `
+        <div class="quiz-container">
+          <div class="summary-card">
+            <div class="score-ring ${allCleared ? '' : 'mid'}">
+              <div class="score-pct">${allCleared ? "✓" : st.mistakes}</div>
+              <div class="score-sub">${allCleared ? "Чисто!" : "осталось"}</div>
+            </div>
+            <h2 style="margin:0 0 8px">${allCleared ? "Все ошибки закрыты!" : "Раунд завершён"}</h2>
+            <p style="color:var(--text-muted);margin:0 0 20px">${escapeHtml(test.title)}</p>
+
+            <div class="stats-strip" style="text-align:left">
+              <div class="stat-card">
+                <div class="stat-label">Убрано из ошибок (2/2)</div>
+                <div class="stat-value" style="color:var(--green)">${mistakeSession.mastered}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Дошли до 1/2</div>
+                <div class="stat-value" style="color:var(--amber)">${mistakeSession.progressed}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Сброшены на 0/2</div>
+                <div class="stat-value" style="color:var(--red)">${mistakeSession.failed}</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+              ${!allCleared ? `<button class="btn btn-primary" onclick="startMistakes('${test.id}')">Следующий круг (осталось ${st.mistakes})</button>` : ""}
+              <button class="btn btn-soft" onclick="goHome()">К списку предметов</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExam() {
+      const test = getTestById(activeTestId);
+      const q = examSession.questions[examSession.idx];
+      const chosen = examSession.answers[q.id];
+      const answeredCount = Object.keys(examSession.answers).length;
+      const total = examSession.questions.length;
+      const pct = Math.round((answeredCount / total) * 100);
+
+      const navCells = examSession.questions.map((item, i) => {
+        const isAns = Object.prototype.hasOwnProperty.call(examSession.answers, item.id);
+        return `<button class="nav-cell ${isAns ? 'st-exam' : ''} ${i === examSession.idx ? 'current' : ''}" onclick="jumpExam(${i})">${i + 1}</button>`;
+      }).join("");
+
+      const optionsHtml = q.opts.map((optText, i) => {
+        const cls = chosen === i ? "selected-exam" : "";
+        return `
+          <button class="option-tile ${cls}" onclick="answerExam(${i})">
+            <span class="opt-letter">${LETTERS[i]}</span>
+            <span class="opt-text">${escapeHtml(optText)}</span>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <div class="quiz-title-group">
+              <button class="btn btn-soft btn-sm" onclick="if(confirm('Прервать пробный экзамен?')) goHome()">← Выход</button>
+              <span class="quiz-subject-name">Экзамен · ${escapeHtml(test.title)}</span>
+            </div>
+            <div class="top-actions">
+              <span class="pill-badge pill-blue" id="examTimerText">${formatDuration(examSession.elapsedSec)}</span>
+              <span class="pill-badge pill-neutral">Ответов: ${answeredCount}/${total}</span>
+            </div>
+          </div>
+
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-inner" style="width:${pct}%; background:var(--blue)"></div>
+          </div>
+
+          <div class="nav-grid-panel">
+            <div class="nav-grid" style="max-height:110px">${navCells}</div>
+          </div>
+
+          <div class="question-card">
+            <div class="q-meta-row">
+              <span class="pill-badge pill-blue">Билет: вопрос ${examSession.idx + 1} из ${total}</span>
+              <span class="pill-badge pill-neutral">Без подсказок до финиша</span>
+            </div>
+            <h2 class="q-text">${escapeHtml(q.q)}</h2>
+            <div class="options-list">${optionsHtml}</div>
+          </div>
+
+          <div class="quiz-footer">
+            <button class="btn btn-soft" onclick="stepExam(-1)" ${examSession.idx === 0 ? "disabled" : ""}>← Назад</button>
+            <button class="btn btn-primary" onclick="confirmFinishExam()">Завершить экзамен</button>
+            <button class="btn btn-dark" onclick="stepExam(1)" ${examSession.idx >= total - 1 ? "disabled" : ""}>Далее →</button>
+          </div>
+          <div class="kbd-hint">Клавиатура: 1–4 или A–D для выбора · ← / → для переключения</div>
+        </div>
+      `;
+    }
+
+    function renderExamDone() {
+      const test = getTestById(activeTestId);
+      const total = examSession.questions.length;
+      const pct = Math.round((examSession.correctCount / total) * 100);
+      const ringCls = pct >= 80 ? "" : pct >= 55 ? "mid" : "low";
+      const st = getSubjectStats(test);
+
+      const items = examSession.questions
+        .map((q, idx) => {
+          const chosen = examSession.answers[q.id];
+          const isRight = chosen === q.a;
+          return { q, idx, chosen, isRight };
+        })
+        .filter((it) => examSession.filter === "all" || !it.isRight);
+
+      const reviewHtml = items.map((it) => `
+        <div class="review-item ${it.isRight ? 'is-right' : 'is-wrong'}">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px">
+            Вопрос ${it.idx + 1} · ${it.isRight ? "Верно" : "Ошибка (добавлено в работу над ошибками)"}
+          </div>
+          <div style="font-weight:700;margin-bottom:8px">${escapeHtml(it.q.q)}</div>
+          ${!it.isRight ? `
+            <div style="font-size:14px;color:var(--red);margin-bottom:4px">
+              Ваш ответ: ${it.chosen !== undefined ? LETTERS[it.chosen] + ") " + escapeHtml(it.q.opts[it.chosen]) : "не выбран"}
+            </div>
+          ` : ""}
+          <div style="font-size:14px;color:var(--green);font-weight:600">
+            Правильный ответ: ${LETTERS[it.q.a]}) ${escapeHtml(it.q.opts[it.q.a])}
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="quiz-container">
+          <div class="summary-card">
+            <div class="score-ring ${ringCls}">
+              <div class="score-pct">${pct}%</div>
+              <div class="score-sub">${examSession.correctCount} из ${total}</div>
+            </div>
+            <h2 style="margin:0 0 6px">Результат пробного экзамена</h2>
+            <p style="color:var(--text-muted);margin:0 0 16px">
+              ${escapeHtml(test.title)} · Время: ${formatDuration(examSession.elapsedSec)}
+            </p>
+            ${examSession.wrongCount > 0 ? `
+              <div class="feedback-banner fb-red" style="justify-content:center;margin-bottom:16px">
+                Ошибок: ${examSession.wrongCount} — все они автоматически добавлены в «Работу над ошибками» (нужно 2 верных подряд).
+              </div>
+            ` : `
+              <div class="feedback-banner fb-green" style="justify-content:center;margin-bottom:16px">
+                Идеальный результат — ни одной ошибки!
+              </div>
+            `}
+
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px">
+              ${st.mistakes > 0 ? `<button class="btn btn-primary" onclick="startMistakes('${test.id}')">Проработать ошибки (${st.mistakes})</button>` : ""}
+              <button class="btn btn-dark" onclick="openExamModal('${test.id}')">Новый экзамен</button>
+              <button class="btn btn-soft" onclick="goHome()">К предметам</button>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button class="btn btn-sm ${examSession.filter === 'wrong' ? 'btn-dark' : 'btn-soft'}" onclick="setExamFilter('wrong')">
+                Только ошибки (${examSession.wrongCount})
+              </button>
+              <button class="btn btn-sm ${examSession.filter === 'all' ? 'btn-dark' : 'btn-soft'}" onclick="setExamFilter('all')">
+                Все вопросы (${total})
+              </button>
+            </div>
+
+            <div class="review-list">
+              ${reviewHtml || '<p style="text-align:center;color:var(--text-muted)">В этом фильтре вопросов нет.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      if (!modal) return "";
+      const test = getTestById(modal.testId);
+      if (modal.type === "exam_setup") {
+        const options = [20, 30, 40, test.questions.length].filter((v, i, a) => v <= test.questions.length && a.indexOf(v) === i);
+        const pills = options.map((n) => `
+          <button class="choice-pill ${modal.examCount === n ? 'active' : ''}" onclick="setExamCount(${n})">
+            ${n === test.questions.length ? "Все (" + n + ")" : n + " вопросов"}
+          </button>
+        `).join("");
+
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){modal=null;render();}">
+            <div class="modal-box">
+              <h3 class="modal-title">Пробный экзамен</h3>
+              <p class="modal-desc">${escapeHtml(test.title)}. Случайные вопросы без подсказок до конца, ошибки автоматически попадут в «Работу над ошибками».</p>
+              <div class="choice-pills">${pills}</div>
+              <div style="display:flex;gap:8px;justify-content:flex-end">
+                <button class="btn btn-soft" onclick="modal=null;render()">Отмена</button>
+                <button class="btn btn-primary" onclick="launchExam('${test.id}', ${modal.examCount})">Начать экзамен</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (modal.type === "reset") {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){modal=null;render();}">
+            <div class="modal-box">
+              <h3 class="modal-title">Сбросить прогресс?</h3>
+              <p class="modal-desc">${escapeHtml(test.title)}. Выберите, что именно очистить:</p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-soft" onclick="resetSubjectProgress('${test.id}', false)">Сбросить только ответы (ошибки оставить)</button>
+                <button class="btn btn-danger-soft" onclick="resetSubjectProgress('${test.id}', true)">Сбросить всё вместе со списком ошибок</button>
+                <button class="btn btn-dark" onclick="modal=null;render()">Отмена</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    // Вспомогательные UI-обработчики
+    function toggleNavGrid() { showNavGrid = !showNavGrid; render(); }
+    function jumpStudy(idx) {
+      const sub = getSubjectState(activeTestId);
+      sub.currentIndex = idx;
+      saveState();
+      render();
+    }
+    function stepStudy(delta) {
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      const next = sub.currentIndex + delta;
+      if (next >= 0 && next < test.questions.length) {
+        sub.currentIndex = next;
+        saveState();
+        render();
+      }
+    }
+    function jumpFirstUnanswered() {
+      const test = getTestById(activeTestId);
+      const sub = getSubjectState(activeTestId);
+      const idx = test.questions.findIndex((q) => !Object.prototype.hasOwnProperty.call(sub.answers, q.id));
+      if (idx !== -1) {
+        sub.currentIndex = idx;
+        saveState();
+        render();
+      } else {
+        alert("Все вопросы в этом предмете уже пройдены!");
+      }
+    }
+    function openResetModal(testId) {
+      modal = { type: "reset", testId };
+      render();
+    }
+    function nextMistakeStep() {
+      if (mistakeSession.idx < mistakeSession.queue.length - 1) {
+        mistakeSession.idx++;
+        render();
+      } else {
+        view = "mistakes_done";
+        render();
+      }
+    }
+    function setExamCount(n) { modal.examCount = n; render(); }
+    function jumpExam(idx) { examSession.idx = idx; render(); }
+    function stepExam(delta) {
+      const next = examSession.idx + delta;
+      if (next >= 0 && next < examSession.questions.length) {
+        examSession.idx = next;
+        render();
+      }
+    }
+    function confirmFinishExam() {
+      const answered = Object.keys(examSession.answers).length;
+      const total = examSession.questions.length;
+      if (answered < total) {
+        if (!confirm(`Вы ответили на ${answered} из ${total} вопросов. Неотвеченные засчитаются как ошибки. Завершить?`)) {
+          return;
+        }
+      }
+      finishExam();
+    }
+    function setExamFilter(f) { examSession.filter = f; render(); }
+
+    function render() {
+      const root = document.getElementById("app");
+      let html = "";
+      if (view === "home") html = renderHome();
+      else if (view === "study") html = renderStudy();
+      else if (view === "mistakes") html = renderMistakes();
+      else if (view === "mistakes_done") html = renderMistakesDone();
+      else if (view === "exam") html = renderExam();
+      else if (view === "exam_done") html = renderExamDone();
+      root.innerHTML = html + renderModal();
+    }
+
+    // Регистрация Service Worker (только по HTTP/HTTPS, чтобы на file:// на Windows не было ошибок)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

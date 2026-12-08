@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dec-tests-pwa-20261130170238';
+const CACHE_NAME = 'dec-tests-pwa-20261208212341';
 const ASSETS = [
   './',
   './index.html',
